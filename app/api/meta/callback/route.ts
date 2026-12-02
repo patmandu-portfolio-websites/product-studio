@@ -75,6 +75,22 @@ export async function GET(request: Request) {
     }
     if (!pages.length) {
       console.warn("Meta Page discovery found no publishable Pages:", { returned, withTasks, withContentTask, withToken });
+      try {
+        const permissions = await graphGet("me/permissions", {}, userToken);
+        if (!permissions || typeof permissions !== "object" || !("data" in permissions) || !Array.isArray(permissions.data)) {
+          throw new Error("Invalid permissions response.");
+        }
+        const permissionEntries: unknown[] = permissions.data;
+        const statuses = ["pages_show_list", "pages_read_engagement", "pages_manage_posts"].map((permission) => {
+          const entry = permissionEntries.find((item) =>
+            item && typeof item === "object" && "permission" in item && item.permission === permission);
+          const status = entry && typeof entry === "object" && "status" in entry && entry.status === "granted" ? "granted" : "not granted";
+          return `${permission}: ${status}`;
+        });
+        console.warn("Meta Page permission status:", statuses.join(", "));
+      } catch {
+        console.warn("Meta Page permission status could not be checked.");
+      }
       return redirect("no-pages");
     }
     const client = await database().connect();

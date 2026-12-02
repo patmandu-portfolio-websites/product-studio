@@ -53,6 +53,10 @@ test("owner can verify, connect, schedule, publish and reset with mocked provide
     assert.equal(url.hostname, "graph.facebook.com");
     if (url.pathname.endsWith("/oauth/access_token")) return Response.json({ access_token: "mock-user-token" });
     if (url.pathname.endsWith("/me/accounts")) return Response.json({ data: pageResults });
+    if (url.pathname.endsWith("/me/permissions")) return Response.json({ data: [
+      { permission: "pages_show_list", status: "granted" },
+      { permission: "pages_read_engagement", status: "declined" },
+    ] });
     if (url.pathname.endsWith("/12345/photos") || url.pathname.endsWith("/54321/media")) {
       const body = new URLSearchParams(String(init?.body));
       const link = body.get("url") || body.get("image_url");
@@ -118,10 +122,12 @@ test("owner can verify, connect, schedule, publish and reset with mocked provide
       const response = await callback.GET(req(`/api/meta/callback?state=${pendingState}&code=mock-code`, "GET", undefined, cookie));
       assert.match(response.headers.get("location") || "", /meta=no-pages/);
     }
-    assert.deepEqual(warnings.map((entry) => entry[1]), [
+    assert.deepEqual(warnings.filter((entry) => entry[0] === "Meta Page discovery found no publishable Pages:").map((entry) => entry[1]), [
       { returned: 0, withTasks: 0, withContentTask: 0, withToken: 0 },
       { returned: 1, withTasks: 1, withContentTask: 0, withToken: 1 },
     ]);
+    assert.ok(warnings.some((entry) => entry[0] === "Meta Page permission status:" &&
+      entry[1] === "pages_show_list: granted, pages_read_engagement: not granted, pages_manage_posts: not granted"));
     assert.ok(!JSON.stringify(warnings).includes("mock-page-token"));
     assert.ok(!JSON.stringify(warnings).includes("Test Page"));
   } finally {
