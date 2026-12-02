@@ -35,9 +35,11 @@ test("owner can verify, connect, schedule, publish and reset with mocked provide
 
   const emails: string[] = [];
   let fetchedImages = 0;
+  let emailStatus = 200;
   const mockFetch = t.mock.method(globalThis, "fetch", async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(input instanceof Request ? input.url : input.toString());
     if (url.hostname === "api.brevo.com") {
+      if (emailStatus !== 200) return new Response(null, { status: emailStatus });
       const body: unknown = JSON.parse(String(init?.body));
       assert.ok(body && typeof body === "object" && "textContent" in body && typeof body.textContent === "string");
       emails.push(body.textContent);
@@ -78,6 +80,19 @@ test("owner can verify, connect, schedule, publish and reset with mocked provide
   assert.equal((await auth.POST(req("/api/auth/register", "POST", { email: "owner@example.test" }, undefined, "https://evil.test"), ctx("register"))).status, 403);
   assert.equal((await auth.POST(req("/api/auth/register", "POST", { email: "other@example.test" }), ctx("register"))).status, 200);
   assert.equal(emails.length, 0);
+  const logged: unknown[][] = [];
+  const log = t.mock.method(console, "error", (...args: unknown[]) => { logged.push(args); });
+  try {
+    emailStatus = 401;
+    assert.equal((await auth.POST(req("/api/auth/register", "POST", { email: "owner@example.test" }), ctx("register"))).status, 503);
+    assert.ok(logged.some((entry) => entry[0] === "Account request failed during:" && entry[1] === "sending verification email"));
+    assert.ok(logged.some((entry) => entry[0] === "Brevo transactional email request failed with HTTP status:" && entry[1] === 401));
+    assert.ok(!JSON.stringify(logged).includes("test-key"));
+    assert.ok(!JSON.stringify(logged).includes("owner@example.test"));
+  } finally {
+    emailStatus = 200;
+    log.mock.restore();
+  }
   assert.equal((await auth.POST(req("/api/auth/register", "POST", { email: "owner@example.test" }), ctx("register"))).status, 200);
   const verifyToken = /token=([A-Za-z0-9_-]+)/.exec(emails[0])?.[1];
   assert.ok(verifyToken);

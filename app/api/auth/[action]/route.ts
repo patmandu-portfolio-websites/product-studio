@@ -20,7 +20,10 @@ async function sendEmail(email: string, purpose: "verify" | "reset", value: stri
     }),
     signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok) throw new Error("Email delivery failed.");
+  if (!response.ok) {
+    console.error("Brevo transactional email request failed with HTTP status:", response.status);
+    throw new Error("Email delivery failed.");
+  }
   const result: unknown = await response.json();
   if (!result || typeof result !== "object" || !("messageId" in result)) throw new Error("Email delivery was not confirmed.");
 }
@@ -49,15 +52,19 @@ export async function GET(request: Request, context: Context) {
 }
 
 export async function POST(request: Request, context: Context) {
+  let stage = "checking request origin";
   try {
     assertOrigin(request);
+    stage = "reading account request";
     const action = (await context.params).action;
     if (!["register", "login", "logout", "forgot", "verify", "reset"].includes(action)) throw new HttpError(404, "Not found.");
     const body = await readJson(request, 8192);
+    stage = "checking account rate limit";
     const db = database();
     await authRateLimit(action, action === "login" ? 30 : 15);
 
     if (action === "logout") {
+      stage = "signing out";
       const raw = sessionToken(request);
       if (raw) await db.query("DELETE FROM studio_sessions WHERE token_hash = $1", [tokenHash(raw)]);
       return Response.json({ message: "Signed out." }, { headers: { "Set-Cookie": sessionCookie("", 0), "Cache-Control": "no-store" } });
@@ -67,8 +74,10 @@ export async function POST(request: Request, context: Context) {
         throw new HttpError(400, "Enter a valid email address.");
       }
       const email = body.email.trim().toLowerCase();
+      stage = "checking owner configuration";
       const allowed = email === ownerEmail();
       if (action === "login") {
+        stage = "signing in";
         if (typeof body.password !== "string" || body.password.length > 128) throw new HttpError(400, "Enter your email and password.");
         const password = body.password;
         const found = allowed ? await db.query<{ id: string; email: string; password_hash: string | null; verified: boolean }>(
@@ -98,6 +107,7 @@ export async function POST(request: Request, context: Context) {
       if (allowed) {
         const raw = randomToken();
         if (action === "register") {
+          stage = "saving registration";
           const result = await db.query<{ email: string }>(
             `INSERT INTO studio_users (id, email, verify_hash, verify_expires_at)
              VALUES ($1, $2, $3, now() + interval '24 hours')
@@ -105,19 +115,27 @@ export async function POST(request: Request, context: Context) {
              WHERE studio_users.verified = false RETURNING email`,
             [randomUUID(), email, tokenHash(raw)],
           );
-          if (result.rows.length) await sendEmail(email, "verify", raw);
+          if (result.rows.length) {
+            stage = "sending verification email";
+            await sendEmail(email, "verify", raw);
+          }
         } else {
+          stage = "saving password reset";
           const result = await db.query<{ email: string }>(
             `UPDATE studio_users SET reset_hash = $2, reset_expires_at = now() + interval '30 minutes'
              WHERE email = $1 AND verified = true RETURNING email`, [email, tokenHash(raw)],
           );
-          if (result.rows.length) await sendEmail(email, "reset", raw);
+          if (result.rows.length) {
+            stage = "sending password reset email";
+            await sendEmail(email, "reset", raw);
+          }
         }
       }
       return Response.json({ message: genericMessage });
     }
     if (typeof body.token !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(body.token)) throw new HttpError(400, "Invalid or expired link.");
     const password = passwordFrom(body);
+    stage = "updating account password";
     const encoded = await withPasswordWork(() => hashPassword(password));
     const client = await db.connect();
     try {
@@ -139,5 +157,8 @@ export async function POST(request: Request, context: Context) {
       throw error;
     } finally { client.release(); }
     return Response.json({ message: action === "verify" ? "Email verified. You can sign in." : "Password reset. Please sign in again." });
-  } catch (error) { return errorResponse(error); }
+  } catch (error) {
+    if (!(error instanceof HttpError)) console.error("Account request failed during:", stage);
+    return errorResponse(error);
+  }
 }
