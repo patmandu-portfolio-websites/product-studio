@@ -36,6 +36,11 @@ test("owner can verify, connect, schedule, publish and reset with mocked provide
   const emails: string[] = [];
   let fetchedImages = 0;
   let emailStatus = 200;
+  const validPage = {
+    id: "12345", name: "Test Page", access_token: "mock-page-token", tasks: ["CREATE_CONTENT"],
+    instagram_business_account: { id: "54321" },
+  };
+  let pageResults: unknown[] = [validPage];
   const mockFetch = t.mock.method(globalThis, "fetch", async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(input instanceof Request ? input.url : input.toString());
     if (url.hostname === "api.brevo.com") {
@@ -47,10 +52,7 @@ test("owner can verify, connect, schedule, publish and reset with mocked provide
     }
     assert.equal(url.hostname, "graph.facebook.com");
     if (url.pathname.endsWith("/oauth/access_token")) return Response.json({ access_token: "mock-user-token" });
-    if (url.pathname.endsWith("/me/accounts")) return Response.json({ data: [{
-      id: "12345", name: "Test Page", access_token: "mock-page-token", tasks: ["CREATE_CONTENT"],
-      instagram_business_account: { id: "54321" },
-    }] });
+    if (url.pathname.endsWith("/me/accounts")) return Response.json({ data: pageResults });
     if (url.pathname.endsWith("/12345/photos") || url.pathname.endsWith("/54321/media")) {
       const body = new URLSearchParams(String(init?.body));
       const link = body.get("url") || body.get("image_url");
@@ -103,6 +105,29 @@ test("owner can verify, connect, schedule, publish and reset with mocked provide
   assert.equal(login.status, 200);
   const cookie = login.headers.get("set-cookie")?.split(";")[0];
   assert.ok(cookie);
+
+  const warnings: unknown[][] = [];
+  const warn = t.mock.method(console, "warn", (...args: unknown[]) => { warnings.push(args); });
+  try {
+    for (const result of [[], [{ ...validPage, tasks: ["ANALYZE"] }]]) {
+      pageResults = result;
+      const start = await connect.POST(req("/api/meta/connect", "POST", {}, cookie));
+      const startJson: { url: string } = await start.json();
+      const pendingState = new URL(startJson.url).searchParams.get("state");
+      assert.ok(pendingState);
+      const response = await callback.GET(req(`/api/meta/callback?state=${pendingState}&code=mock-code`, "GET", undefined, cookie));
+      assert.match(response.headers.get("location") || "", /meta=no-pages/);
+    }
+    assert.deepEqual(warnings.map((entry) => entry[1]), [
+      { returned: 0, withTasks: 0, withContentTask: 0, withToken: 0 },
+      { returned: 1, withTasks: 1, withContentTask: 0, withToken: 1 },
+    ]);
+    assert.ok(!JSON.stringify(warnings).includes("mock-page-token"));
+    assert.ok(!JSON.stringify(warnings).includes("Test Page"));
+  } finally {
+    pageResults = [validPage];
+    warn.mock.restore();
+  }
 
   const connectResult = await connect.POST(req("/api/meta/connect", "POST", {}, cookie));
   assert.equal(connectResult.status, 200);

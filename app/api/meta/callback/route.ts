@@ -47,12 +47,25 @@ export async function GET(request: Request) {
       client_id: config.appId, client_secret: config.appSecret, grant_type: "fb_exchange_token", fb_exchange_token: shortToken,
     }));
     const pages: Page[] = [];
+    let returned = 0;
+    let withTasks = 0;
+    let withContentTask = 0;
+    let withToken = 0;
     let after = "";
     for (let count = 0; count < 10; count++) {
       const params: Record<string, string> = { fields: "id,name,access_token,tasks,instagram_business_account", limit: "100" };
       if (after) params.after = after;
       const result = await graphGet("me/accounts", params, userToken);
       if (!result || typeof result !== "object" || !("data" in result) || !Array.isArray(result.data)) throw new Error("Invalid Meta account response.");
+      returned += result.data.length;
+      for (const item of result.data) {
+        if (!item || typeof item !== "object") continue;
+        if ("tasks" in item && Array.isArray(item.tasks)) {
+          withTasks++;
+          if (item.tasks.includes("CREATE_CONTENT")) withContentTask++;
+        }
+        if ("access_token" in item && typeof item.access_token === "string" && item.access_token) withToken++;
+      }
       pages.push(...result.data.map(parsePage).filter((page): page is Page => page !== null));
       const paging = "paging" in result && result.paging && typeof result.paging === "object" ? result.paging : null;
       if (!paging || !("next" in paging) || !("cursors" in paging) || !paging.cursors || typeof paging.cursors !== "object" ||
@@ -60,7 +73,10 @@ export async function GET(request: Request) {
       after = paging.cursors.after;
       if (count === 9) throw new Error("Too many Meta Pages.");
     }
-    if (!pages.length) return redirect("no-pages");
+    if (!pages.length) {
+      console.warn("Meta Page discovery found no publishable Pages:", { returned, withTasks, withContentTask, withToken });
+      return redirect("no-pages");
+    }
     const client = await database().connect();
     try {
       await client.query("BEGIN");
