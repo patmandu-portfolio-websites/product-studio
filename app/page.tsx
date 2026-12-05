@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import SocialScheduling from "./SocialScheduling";
 import AiImages from "./AiImages";
@@ -420,6 +421,7 @@ export default function Home() {
               <span className="block text-xs text-slate-500">A little polish for your next post</span>
             </span>
           </a>
+          <Link href="/dashboard" className="text-sm font-semibold text-teal-800 underline">Posts dashboard</Link>
           <span className="hidden rounded-full bg-teal-50 px-3 py-1.5 text-xs font-medium text-teal-800 sm:block">
             Your library stays in this browser
           </span>

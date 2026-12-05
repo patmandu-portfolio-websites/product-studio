@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 
 type User = { id: string; email: string };
 type Account = { id: string; platform: "facebook" | "instagram"; name: string };
@@ -267,6 +268,7 @@ export default function SocialScheduling({ image, caption }: { image: string; ca
         <div className="mt-3 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
             <span>Signed in as {user.email}</span>
+            <Link href="/dashboard" className="font-semibold text-teal-800 underline">View posts dashboard</Link>
             <button type="button" onClick={signOut} disabled={busy} className="font-semibold text-teal-800 underline">Sign out</button>
           </div>
           <div className="rounded-xl bg-slate-50 p-3">

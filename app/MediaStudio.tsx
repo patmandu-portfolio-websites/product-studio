@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import MediaPreview, { useMediaAsset, type AssetSetter, type MediaAsset } from "./MediaPreview";
+import VideoMixer from "./VideoMixer";
 
 const JOB_KEY = "product-studio-video-job";
 const inputClass = "mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-100";
@@ -32,31 +34,7 @@ function videoStatus(value: unknown): string {
   return value.status;
 }
 
-function MediaPreview({ url, video, filename, transcript, description }: { url: string; video?: boolean; filename: string; transcript?: string; description?: string }) {
-  const [reviewed, setReviewed] = useState(false);
-  const [playbackError, setPlaybackError] = useState("");
-  const approved = reviewed && !playbackError;
-  useEffect(() => () => URL.revokeObjectURL(url), [url]);
-  return <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
-    {video
-      ? <video src={url} controls muted playsInline preload="metadata" onError={() => setPlaybackError("The video preview could not be played. Load the preview again or check your browser's MP4 support.")} aria-label="Generated silent video preview" className="max-h-80 w-full rounded-lg" />
-      : <audio src={url} controls preload="metadata" onError={() => setPlaybackError("The audio preview could not be played. Check your browser's MP3 support and the provider result before generating again.")} aria-label={`Generated ${filename.startsWith("music") ? "music" : "voice-over"} preview`} className="w-full" />}
-    {playbackError && <p role="alert" className="mt-2 text-xs text-red-700">{playbackError}</p>}
-    {transcript && <p className="mt-2 whitespace-pre-wrap text-xs text-slate-600">Generated voice-over transcript: {transcript}</p>}
-    {description && <p className="mt-2 whitespace-pre-wrap text-xs text-slate-600">{description}</p>}
-    <label className="mt-3 flex items-start gap-2 text-xs leading-5 text-slate-600">
-      <input type="checkbox" checked={reviewed} disabled={!!playbackError} onChange={(event) => setReviewed(event.target.checked)} className="mt-1 accent-teal-700" />
-      I reviewed this {video ? "video" : "audio"} and its suitability and rights for my intended use.
-    </label>
-    <a href={approved ? url : undefined} download={filename} aria-disabled={!approved}
-      onClick={(event) => { if (!approved) event.preventDefault(); }}
-      className={`mt-3 inline-block rounded-lg px-3 py-2 text-sm font-semibold ${approved ? "bg-teal-800 text-white" : "bg-slate-200 text-slate-500"}`}>
-      Download {video ? "video" : filename.startsWith("music") ? "music" : "voice-over"}
-    </a>
-  </div>;
-}
-
-function VideoGenerator({ photo, image }: { photo: string; image: string }) {
+function VideoGenerator({ photo, image, asset, onAsset }: { photo: string; image: string; asset: MediaAsset | null; onAsset: AssetSetter }) {
   const [prompt, setPrompt] = useState("");
   const [reference, setReference] = useState("none");
   const [seconds, setSeconds] = useState(4);
@@ -65,7 +43,6 @@ function VideoGenerator({ photo, image }: { photo: string; image: string }) {
   const [status, setStatus] = useState("");
   const [jobPrompt, setJobPrompt] = useState("");
   const [busy, setBusy] = useState(false);
-  const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [pollingPaused, setPollingPaused] = useState(false);
   const pending = status === "starting" || status === "processing";
@@ -124,7 +101,7 @@ function VideoGenerator({ photo, image }: { photo: string; image: string }) {
       setTicket(result.ticket);
       setJobPrompt(submittedPrompt);
       setStatus(next);
-      setUrl("");
+      onAsset(null);
       setPollingPaused(false);
       try { sessionStorage.setItem(JOB_KEY, JSON.stringify({ ticket: result.ticket, prompt: submittedPrompt })); }
       catch { setError("The video started, but its job ticket could not be saved in this browser. Keep this tab open until you download it."); }
@@ -148,7 +125,7 @@ function VideoGenerator({ photo, image }: { photo: string; image: string }) {
     setTicket("");
     setStatus("");
     setJobPrompt("");
-    setUrl("");
+    onAsset(null);
     setPollingPaused(false);
     setError("");
     try { sessionStorage.removeItem(JOB_KEY); }
@@ -162,7 +139,7 @@ function VideoGenerator({ photo, image }: { photo: string; image: string }) {
       const response = await mediaRequest(`/api/product-video?ticket=${encodeURIComponent(ticket)}`);
       const blob = await response.blob();
       if (blob.type !== "video/mp4" || !blob.size || blob.size > 50 * 1024 * 1024) throw new Error("The server returned an invalid video.");
-      setUrl(URL.createObjectURL(blob));
+      onAsset({ blob, url: URL.createObjectURL(blob), label: jobPrompt });
     } catch (failure) { setError(failureMessage(failure)); }
     finally { setBusy(false); }
   }
@@ -170,7 +147,7 @@ function VideoGenerator({ photo, image }: { photo: string; image: string }) {
   return <section aria-labelledby="video-heading" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
     <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">06 · Motion</p>
     <h2 id="video-heading" className="mt-1 text-xl font-semibold">AI video generator</h2>
-    <p className="mt-2 text-xs leading-5 text-slate-600">Create a short, silent clip with Google Veo through Replicate. Download music and narration separately below.</p>
+    <p className="mt-2 text-xs leading-5 text-slate-600">Create a short, silent clip with Google Veo through Replicate. Add music and narration in the mixer below, or download each file separately.</p>
     <label htmlFor="video-prompt" className="mt-4 block text-sm font-medium">Video prompt</label>
     <textarea id="video-prompt" value={prompt} rows={4} maxLength={2000} disabled={busy || pending}
       onChange={(event) => setPrompt(event.target.value)} placeholder="A slow camera move around the product on a kitchen counter, warm morning light." className={inputClass} />
@@ -207,19 +184,17 @@ function VideoGenerator({ photo, image }: { photo: string; image: string }) {
       <p className="mt-2">Download promptly: Replicate removes API output files after about one hour. The job ticket is saved in this tab for reload recovery.</p>
     </div>}
     {error && <p role="alert" className="mt-3 text-xs text-red-700">{error}</p>}
-    {url && <MediaPreview key={url} url={url} video filename="product-video.mp4" />}
+    {asset && <MediaPreview key={asset.url} asset={asset} onAsset={onAsset} video silent filename="product-video.mp4" />}
   </section>;
 }
 
-function AudioGenerator({ music, wording }: { music: boolean; wording: string }) {
+function AudioGenerator({ music, wording, asset, onAsset }: { music: boolean; wording: string; asset: MediaAsset | null; onAsset: AssetSetter }) {
   const [text, setText] = useState("");
   const [facts, setFacts] = useState("");
   const [suggestion, setSuggestion] = useState("");
   const [seconds, setSeconds] = useState(15);
   const [approved, setApproved] = useState(false);
   const [busy, setBusy] = useState("");
-  const [url, setUrl] = useState("");
-  const [transcript, setTranscript] = useState("");
   const [error, setError] = useState("");
 
   async function draft() {
@@ -243,8 +218,7 @@ function AudioGenerator({ music, wording }: { music: boolean; wording: string })
       const response = await mediaRequest("/api/product-audio", { kind: music ? "music" : "voice", text, seconds, approved });
       const blob = await response.blob();
       if (blob.type !== "audio/mpeg" || !blob.size || blob.size > 8 * 1024 * 1024) throw new Error("The server returned invalid audio.");
-      setUrl(URL.createObjectURL(blob));
-      setTranscript(text);
+      onAsset({ blob, url: URL.createObjectURL(blob), label: text, transcript: music ? undefined : text });
     } catch (failure) { setError(failureMessage(failure)); }
     finally { setBusy(""); }
   }
@@ -288,19 +262,23 @@ function AudioGenerator({ music, wording }: { music: boolean; wording: string })
       {busy === "audio" ? "Generating audio..." : music ? "Generate music" : "Generate voice-over"}
     </button>
     {error && <p role="alert" className="mt-3 text-xs text-red-700">{error}</p>}
-    {url && <MediaPreview key={url} url={url} filename={music ? "music.mp3" : "voice-over.mp3"} transcript={music ? undefined : transcript} description={music ? `Music prompt: ${transcript}` : undefined} />}
+    {asset && <MediaPreview key={asset.url} asset={asset} onAsset={onAsset} filename={music ? "music.mp3" : "voice-over.mp3"} description={music ? `Music prompt: ${asset.label}` : undefined} />}
   </section>;
 }
 
 export default function MediaStudio({ photo, image, wording }: { photo: string; image: string; wording: string }) {
+  const [video, setVideo] = useMediaAsset();
+  const [music, setMusic] = useMediaAsset();
+  const [voice, setVoice] = useMediaAsset();
   return <div className="mt-8">
     <h2 className="text-2xl font-semibold">Video and audio studio</h2>
-    <p className="mt-2 text-sm text-slate-600">Preview and download each file separately for manual editing and posting. These files are not combined or scheduled by the app.</p>
+    <p className="mt-2 text-sm text-slate-600">Download individual files or combine your video, soundtrack and voice-over below. Videos are for manual posting, not the photo scheduling queue.</p>
     <p className="mt-1 text-xs text-slate-500">Sign in using the scheduling panel above to generate media in production. Download previews before leaving this page; audio files are not saved to the library.</p>
     <div className="mt-5 grid items-start gap-6 lg:grid-cols-3">
-      <VideoGenerator photo={photo} image={image} />
-      <AudioGenerator music wording="" />
-      <AudioGenerator music={false} wording={wording} />
+      <VideoGenerator photo={photo} image={image} asset={video} onAsset={setVideo} />
+      <AudioGenerator music wording="" asset={music} onAsset={setMusic} />
+      <AudioGenerator music={false} wording={wording} asset={voice} onAsset={setVoice} />
     </div>
+    <VideoMixer video={video} music={music} voice={voice} />
   </div>;
 }

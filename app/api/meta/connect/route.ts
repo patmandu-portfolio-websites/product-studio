@@ -1,12 +1,13 @@
 import { currentUser, randomToken, sessionToken, tokenHash } from "@/lib/server/auth";
 import { database } from "@/lib/server/database";
-import { assertOrigin, errorResponse, readJson } from "@/lib/server/http";
+import { assertOrigin, errorResponse, HttpError, readJson } from "@/lib/server/http";
 import { metaConfig } from "@/lib/server/meta";
 
 export async function POST(request: Request) {
   try {
     assertOrigin(request);
-    await readJson(request, 1024);
+    const body = await readJson(request, 1024);
+    if (body.insights !== undefined && typeof body.insights !== "boolean") throw new HttpError(400, "Invalid permissions choice.");
     const user = await currentUser(request);
     const session = sessionToken(request);
     if (!session) throw new Error("Missing session.");
@@ -21,7 +22,9 @@ export async function POST(request: Request) {
     url.searchParams.set("redirect_uri", config.redirectUri);
     url.searchParams.set("state", state);
     url.searchParams.set("response_type", "code");
-    url.searchParams.set("scope", "pages_show_list,pages_read_engagement,pages_manage_posts,instagram_basic,instagram_content_publish");
+    const publishingScope = "pages_show_list,pages_read_engagement,pages_manage_posts,instagram_basic,instagram_content_publish";
+    url.searchParams.set("scope", publishingScope + (body.insights ? ",read_insights,instagram_manage_insights" : ""));
+    if (body.insights) url.searchParams.set("auth_type", "rerequest");
     return Response.json({ url: url.toString() }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) { return errorResponse(error); }
 }
