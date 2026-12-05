@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import SocialScheduling from "./SocialScheduling";
+import AiImages from "./AiImages";
+import MediaStudio from "./MediaStudio";
 
 type Product = {
   id: string;
@@ -172,6 +174,9 @@ export default function Home() {
   const [backgroundIndex, setBackgroundIndex] = useState(0);
   const [tolerance, setTolerance] = useState(48);
   const [editedPhoto, setEditedPhoto] = useState("");
+  const [aiPhoto, setAiPhoto] = useState("");
+  const [visualRevision, setVisualRevision] = useState(0);
+  const finishedPhoto = aiPhoto || editedPhoto;
   const [caption, setCaption] = useState("");
   const [error, setError] = useState("");
   const [description, setDescription] = useState("");
@@ -253,12 +258,14 @@ export default function Home() {
   }
 
   function selectProduct(product: Product) {
+    setAiPhoto("");
+    setVisualRevision((revision) => revision + 1);
     resetAiDraft();
     setDescription("");
     setIncludePhoto(false);
     setSelectedId(product.id);
     setPhoto(product.image);
-    setEditedPhoto("");
+    if (product.image !== photo) setEditedPhoto("");
     setProductName(product.name);
     setApprovedCopy(product.copy);
     setCopyReviewed(true);
@@ -283,11 +290,13 @@ export default function Home() {
 
     try {
       const prepared = await preparePhoto(file);
+      setAiPhoto("");
+      setVisualRevision((revision) => revision + 1);
       resetAiDraft();
       setDescription("");
       setIncludePhoto(false);
       setPhoto(prepared);
-      setEditedPhoto("");
+      if (prepared !== photo) setEditedPhoto("");
       setProductName(file.name.replace(/\.[^.]+$/, ""));
       setApprovedCopy("");
       setCopyReviewed(false);
@@ -334,6 +343,8 @@ export default function Home() {
   function deleteProduct(id: string) {
     persistProducts(products.filter((product) => product.id !== id));
     if (selectedId === id) {
+      setAiPhoto("");
+      setVisualRevision((revision) => revision + 1);
       resetAiDraft();
       setDescription("");
       setIncludePhoto(false);
@@ -507,8 +518,8 @@ export default function Home() {
               </div>
 
               <div className="relative mt-5 flex h-72 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-[#f2f3f0] p-4">
-                {editedPhoto ? (
-                  <Image src={editedPhoto} alt={`Edited product photo${productName ? ` of ${productName}` : ""}`} fill unoptimized sizes="(max-width: 900px) 100vw, 700px" className="rounded-lg object-contain p-4" />
+                {finishedPhoto ? (
+                  <Image src={finishedPhoto} alt={`Finished product image${productName ? ` of ${productName}` : ""}`} fill unoptimized sizes="(max-width: 900px) 100vw, 700px" className="rounded-lg object-contain p-4" />
                 ) : (
                   <div className="max-w-xs text-center">
                     <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-white text-xl text-slate-400">＋</span>
@@ -528,7 +539,7 @@ export default function Home() {
                     <button
                       key={background.name}
                       type="button"
-                      onClick={() => setBackgroundIndex(index)}
+                      onClick={() => { setAiPhoto(""); setBackgroundIndex(index); }}
                       aria-label={`Use ${background.name} background`}
                       aria-pressed={backgroundIndex === index}
                       className={`size-9 rounded-full border-2 ${backgroundIndex === index ? "border-teal-700 ring-2 ring-teal-100" : "border-white shadow-sm ring-1 ring-slate-200"}`}
@@ -546,7 +557,7 @@ export default function Home() {
                   min="20"
                   max="110"
                   value={tolerance}
-                  onChange={(event) => setTolerance(Number(event.target.value))}
+                  onChange={(event) => { setAiPhoto(""); setTolerance(Number(event.target.value)); }}
                   disabled={!photo}
                   className="mt-2 w-full accent-teal-700"
                 />
@@ -554,6 +565,11 @@ export default function Home() {
                   Best with a plain, evenly lit background. The editor removes similar edge-connected pixels; fine edges may need a lower strength.
                 </p>
               </div>
+              {aiPhoto && <div className="mt-3 text-xs text-teal-800">
+                <p>Reviewed AI image selected for export and scheduling. Your original library photo is unchanged.</p>
+                <button type="button" onClick={() => setAiPhoto("")} className="mt-2 font-semibold underline">Return to background editor</button>
+              </div>}
+              <AiImages photo={photo} sourceId={visualRevision} onUse={setAiPhoto} />
             </section>
 
             <div className="space-y-6">
@@ -709,11 +725,11 @@ export default function Home() {
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   <a
-                    href={editedPhoto || undefined}
-                    download={`${productName || "product"}-studio.png`}
-                    aria-disabled={!editedPhoto}
-                    className={`rounded-lg px-3 py-2.5 text-center text-sm font-semibold ${editedPhoto ? "bg-white text-teal-900 hover:bg-teal-50" : "cursor-not-allowed bg-teal-800 text-teal-300"}`}
-                    onClick={(event) => { if (!editedPhoto) event.preventDefault(); }}
+                    href={finishedPhoto || undefined}
+                    download={`${productName || "product"}-studio.${aiPhoto ? "jpg" : "png"}`}
+                    aria-disabled={!finishedPhoto}
+                    className={`rounded-lg px-3 py-2.5 text-center text-sm font-semibold ${finishedPhoto ? "bg-white text-teal-900 hover:bg-teal-50" : "cursor-not-allowed bg-teal-800 text-teal-300"}`}
+                    onClick={(event) => { if (!finishedPhoto) event.preventDefault(); }}
                   >
                     Download image
                   </a>
@@ -727,10 +743,11 @@ export default function Home() {
                   </button>
                 </div>
               </section>
-              <SocialScheduling image={editedPhoto} caption={caption} />
+              <SocialScheduling image={finishedPhoto} caption={caption} />
             </div>
           </div>
         </div>
+        <MediaStudio photo={photo} image={finishedPhoto} wording={copyReviewed ? `${productName}\n${approvedCopy}`.trim() : ""} />
         <p className="mt-8 text-center text-xs text-slate-500">
           Your product library stays in this browser. Posts are sent automatically only when you schedule them.
         </p>
