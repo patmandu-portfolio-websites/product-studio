@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import SocialScheduling from "./SocialScheduling";
 import AiImages from "./AiImages";
 import MediaStudio from "./MediaStudio";
+import StudioIcon from "./StudioIcon";
 
 type Product = {
   id: string;
@@ -421,13 +422,13 @@ export default function Home() {
             <Link href="/dashboard" className="studio-secondary">View analytics <span aria-hidden="true">↗</span></Link>
           </div>
         </div>
-        <div className="studio-toolbar">
-          <span className="text-xs font-semibold text-slate-600">Your content workflow</span>
-          <a href="#library-heading" className="studio-secondary">01 <span>Content</span></a>
-          <a href="#editor-heading" className="studio-secondary">02 <span>Visuals</span></a>
-          <a href="#caption-heading" className="studio-secondary">03 <span>Captions</span></a>
-          <a href="#schedule-heading" className="studio-secondary">04 <span>Publish</span></a>
-        </div>
+        <h3 id="workflow-heading" className="studio-workflow-heading">Your content workflow</h3>
+        <nav className="studio-toolbar studio-workflow" aria-labelledby="workflow-heading">
+          <a href="#library-heading" className="studio-secondary"><StudioIcon name="library" /> 01 <span>Content</span></a>
+          <a href="#editor-heading" className="studio-secondary"><StudioIcon name="photo" /> 02 <span>Visuals</span></a>
+          <a href="#caption-heading" className="studio-secondary"><StudioIcon name="wording" /> 03 <span>Captions</span></a>
+          <a href="#schedule-heading" className="studio-secondary"><StudioIcon name="calendar" /> 04 <span>Publish</span></a>
+        </nav>
 
         {error && (
           <p role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
@@ -480,6 +481,7 @@ export default function Home() {
               </ul>
             ) : (
               <div className="mt-5 rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center">
+                <span className="studio-illustration studio-illustration-small"><StudioIcon name="library" /></span>
                 <p className="text-sm font-medium text-slate-700">Your next post starts here</p>
                 <p className="mt-1 text-xs leading-5 text-slate-500">Add a photo and reviewed wording to save content for your next post.</p>
               </div>
@@ -514,7 +516,7 @@ export default function Home() {
                   <Image src={finishedPhoto} alt={`Finished post image${productName ? ` for ${productName}` : ""}`} fill unoptimized sizes="(max-width: 900px) 100vw, 700px" className="rounded-lg object-contain p-4" />
                 ) : (
                   <div className="max-w-xs text-center">
-                    <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-white text-xl text-slate-400">＋</span>
+                    <span className="studio-illustration"><StudioIcon name="photo" /></span>
                     <p className="mt-3 text-sm font-medium text-slate-700">Your canvas is waiting</p>
                     <p className="mt-1 text-xs leading-5 text-slate-500">Choose saved content from your library or upload a photo to preview it here.</p>
                   </div>
@@ -571,6 +573,7 @@ export default function Home() {
                   <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">02 · Post details</p>
                   <h2 id="details-heading" className="mt-1 text-xl font-semibold">Keep the wording yours</h2>
                   </div>
+                  <span className="studio-panel-icon"><StudioIcon name="wording" /></span>
                 </div>
                 <label htmlFor="product-name" className="mt-5 block text-sm font-medium">Post title</label>
                 <input
@@ -677,10 +680,13 @@ export default function Home() {
               </section>
 
               <section aria-labelledby="caption-heading" className="studio-panel border border-slate-200 bg-white p-5">
-                <div className="border-b border-slate-100 pb-4">
+                <div className="studio-panel-header">
+                  <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">03 · Words</p>
                   <h2 id="caption-heading" className="mt-1 text-xl font-semibold">Caption drafts</h2>
                   <p className="mt-1 text-xs leading-5 text-slate-500">Options use only your approved wording. Pick one to review or edit.</p>
+                  </div>
+                  <span className="studio-panel-icon"><StudioIcon name="wording" /></span>
                 </div>
                 {drafts.length ? (
                   <div className="mt-4 space-y-2">
@@ -712,10 +718,13 @@ export default function Home() {
               </section>
 
               <section aria-labelledby="export-heading" className="studio-export border p-5 text-white shadow-sm">
-                <div>
+                <div className="studio-export-heading">
+                  <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-teal-200">04 · Ready when you are</p>
                   <h2 id="export-heading" className="mt-1 text-xl font-semibold">Export for your <span className="studio-editorial">next post</span></h2>
                   <p className="mt-1 text-xs leading-5 text-teal-100">Download your image and caption separately for manual posting.</p>
+                  </div>
+                  <span className="studio-panel-icon"><StudioIcon name="download" /></span>
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   <a

@@ -99,6 +99,18 @@ body {
 .studio-secondary { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; border: 1px solid #abc2c8; border-radius: 5px; background: white; color: #064b5c; font-size: 11px; font-weight: 600; }
 .studio-secondary:hover { background: var(--studio-cream); border-color: #77959e; }
 .studio-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; padding: 18px 20px; margin-bottom: 28px; border: 1px solid var(--studio-border); border-radius: 7px; background: var(--studio-aqua); }
+.studio-workflow-heading { margin: 0 0 12px; color: var(--foreground); font-size: 15px; font-weight: 650; letter-spacing: -.3px; }
+.studio-workflow { align-items: center; }
+.studio-workflow .studio-secondary { min-height: 48px; padding: 10px 14px; }
+.studio-workflow svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--studio-teal); }
+.studio-panel-icon, .studio-illustration { display: grid; flex-shrink: 0; place-items: center; background: var(--studio-aqua); color: #006d85; }
+.studio-panel-icon { width: 40px; height: 40px; border-radius: 9px; }
+.studio-panel-icon svg { width: 21px; height: 21px; }
+.studio-illustration { width: 72px; height: 72px; margin: 0 auto; border: 1px solid #b5eaf5; border-radius: 50%; }
+.studio-illustration svg { width: 34px; height: 34px; }
+.studio-illustration-small { width: 48px; height: 48px; margin-bottom: 12px; }
+.studio-illustration-small svg { width: 24px; height: 24px; }
+.studio-export-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .studio-toolbar label { font-size: 10px; text-transform: uppercase; letter-spacing: .7px; color: var(--studio-muted); font-weight: 650; }
 .studio-toolbar select { min-height: 36px; color: var(--foreground); text-transform: none; letter-spacing: normal; font-size: 12px; }
 .studio-panel { border-color: var(--studio-border); border-radius: 8px; background: #fffefa; box-shadow: 0 5px 22px #244a5705; }
