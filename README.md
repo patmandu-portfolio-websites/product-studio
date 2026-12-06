@@ -1,5 +1,11 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Workspace design
+
+The app uses a shared dark sidebar, light content panels and teal/navy accents. Sidebar links open the content workspace or analytics. In-page section links jump to product, photo, wording, media and scheduling tools without resetting the current workspace. Switching pages still clears unsaved drafts and temporary media: save products and download previews before opening analytics. On tablets the sidebar becomes an icon rail; on phones it becomes a horizontally scrollable navigation bar. Keyboard focus and a skip-to-content link are available.
+
+The dashboard includes an engagement chart and a network-mix chart based only on loaded posts. Engagement is the sum of available lifetime likes/reactions, comments and shares grouped by **UTC publication date**, not engagement earned on that day. Missing metrics create gaps, not zeros; the expandable data table includes exact values and reporting coverage. The network chart counts loaded Facebook/Instagram posts. No demonstration statistics, invented trends or unsupported engagement-rate calculations are shown. Editing, review gates, individual exports, scheduling and generation billing behavior are unchanged.
+
 ## AI marketing wording
 
 To enable optional wording suggestions, set `OPENAI_API_KEY` in `.env.local` or in the server environment. Optionally set `OPENAI_MODEL` to an OpenAI Responses API model that supports image input (default: `gpt-4o-mini`). Restart the server after changing environment variables. The key stays on the server; do not put it in a `NEXT_PUBLIC_` variable or commit it.

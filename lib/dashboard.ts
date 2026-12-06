@@ -60,3 +60,17 @@ export function metricTotal(posts: DashboardPost[], metric: keyof DashboardPost[
   const values = posts.map((post) => post.metrics[metric]).filter((value): value is number => value !== null);
   return { value: values.length ? values.reduce((sum, value) => sum + value, 0) : null, available: values.length };
 }
+
+export function publicationEngagement(posts: DashboardPost[]) {
+  const dates = new Map<string, DashboardPost[]>();
+  for (const post of posts) {
+    const date = new Date(post.publishedAt).toISOString().slice(0, 10);
+    const group = dates.get(date) ?? [];
+    group.push(post);
+    dates.set(date, group);
+  }
+  return [...dates].sort(([a], [b]) => a.localeCompare(b)).map(([date, group]) => ({
+    date, posts: group.length,
+    likes: metricTotal(group, "likes"), comments: metricTotal(group, "comments"), shares: metricTotal(group, "shares"),
+  }));
+}

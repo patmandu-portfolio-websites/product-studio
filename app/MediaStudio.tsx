@@ -144,7 +144,7 @@ function VideoGenerator({ photo, image, asset, onAsset }: { photo: string; image
     finally { setBusy(false); }
   }
 
-  return <section aria-labelledby="video-heading" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+  return <section aria-labelledby="video-heading" className="studio-panel border border-slate-200 bg-white p-5">
     <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">06 · Motion</p>
     <h2 id="video-heading" className="mt-1 text-xl font-semibold">AI video generator</h2>
     <p className="mt-2 text-xs leading-5 text-slate-600">Create a short, silent clip with Google Veo through Replicate. Add music and narration in the mixer below, or download each file separately.</p>
@@ -223,7 +223,7 @@ function AudioGenerator({ music, wording, asset, onAsset }: { music: boolean; wo
     finally { setBusy(""); }
   }
 
-  return <section aria-labelledby={music ? "music-heading" : "voice-heading"} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+  return <section aria-labelledby={music ? "music-heading" : "voice-heading"} className="studio-panel border border-slate-200 bg-white p-5">
     <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">{music ? "07 · Soundtrack" : "08 · Narration"}</p>
     <h2 id={music ? "music-heading" : "voice-heading"} className="mt-1 text-xl font-semibold">{music ? "AI background music" : "AI voice-over"}</h2>
     {!music && <div className="mt-4 rounded-xl border border-teal-100 bg-teal-50/50 p-3">
@@ -271,8 +271,12 @@ export default function MediaStudio({ photo, image, wording }: { photo: string; 
   const [music, setMusic] = useMediaAsset();
   const [voice, setVoice] = useMediaAsset();
   return <div className="mt-8">
-    <h2 className="text-2xl font-semibold">Video and audio studio</h2>
-    <p className="mt-2 text-sm text-slate-600">Download individual files or combine your video, soundtrack and voice-over below. Videos are for manual posting, not the photo scheduling queue.</p>
+    <div className="studio-section-heading">
+      <div><h2 id="media-studio-heading">Video and audio studio</h2>
+        <p>Create a little movement, set the mood, and give your story a voice.</p></div>
+      <span className="studio-pill">AI creative tools</span>
+    </div>
+    <p className="text-xs leading-5 text-slate-600">Download individual files or combine your video, soundtrack and voice-over below. Videos are for manual posting, not the photo scheduling queue.</p>
     <p className="mt-1 text-xs text-slate-500">Sign in using the scheduling panel above to generate media in production. Download previews before leaving this page; audio files are not saved to the library.</p>
     <div className="mt-5 grid items-start gap-6 lg:grid-cols-3">
       <VideoGenerator photo={photo} image={image} asset={video} onAsset={setVideo} />

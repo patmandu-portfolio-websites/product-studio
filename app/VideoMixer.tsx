@@ -63,7 +63,7 @@ export default function VideoMixer({ video, music, voice }: { video: MediaAsset 
     } finally { setBusy(false); }
   }
 
-  return <section aria-labelledby="mix-heading" className="mt-6 rounded-2xl border border-teal-200 bg-white p-5 shadow-sm">
+  return <section aria-labelledby="mix-heading" className="studio-panel mt-6 border border-teal-200 bg-white p-5">
     <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">09 · Bring it together</p>
     <h2 id="mix-heading" className="mt-1 text-xl font-semibold">Add audio to your video</h2>
     <p className="mt-2 text-sm text-slate-600">Load the generated video preview above, then generate music and/or a voice-over. Combine the selected tracks into one downloadable MP4.</p>

@@ -409,34 +409,24 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f8f6] text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
-          <a href="#" className="flex items-center gap-3" aria-label="Product Studio home">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-teal-700 text-lg font-bold text-white">
-              P
-            </span>
-            <span>
-              <span className="block text-sm font-bold tracking-tight">Product Studio</span>
-              <span className="block text-xs text-slate-500">A little polish for your next post</span>
-            </span>
-          </a>
-          <Link href="/dashboard" className="text-sm font-semibold text-teal-800 underline">Posts dashboard</Link>
-          <span className="hidden rounded-full bg-teal-50 px-3 py-1.5 text-xs font-medium text-teal-800 sm:block">
-            Your library stays in this browser
-          </span>
+    <main className="studio-page">
+        <div className="studio-page-heading">
+          <div>
+            <p className="studio-eyebrow">CONTENT WORKSPACE</p>
+            <h1 className="studio-page-title">Create something worth sharing.</h1>
+            <p className="studio-page-description">Your products, visuals and words in one place. Create a draft, give it your approval, then choose how to share it.</p>
+          </div>
+          <div className="studio-heading-actions">
+            <span className="studio-pill">Browser-local library</span>
+            <Link href="/dashboard" className="studio-secondary">View analytics <span aria-hidden="true">↗</span></Link>
+          </div>
         </div>
-      </header>
-
-      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
-        <div className="mb-8">
-          <p className="text-sm font-semibold text-teal-700">CONTENT WORKSPACE</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-            Make your next post feel like you.
-          </h1>
-          <p className="mt-2 max-w-2xl text-slate-600">
-            Choose a product, style its photo, then review a caption draft before you export.
-          </p>
+        <div className="studio-toolbar">
+          <span className="text-xs font-semibold text-slate-600">Your content workflow</span>
+          <a href="#library-heading" className="studio-secondary">01 <span>Products</span></a>
+          <a href="#editor-heading" className="studio-secondary">02 <span>Visuals</span></a>
+          <a href="#caption-heading" className="studio-secondary">03 <span>Captions</span></a>
+          <a href="#schedule-heading" className="studio-secondary">04 <span>Publish</span></a>
         </div>
 
         {error && (
@@ -445,11 +435,11 @@ export default function Home() {
           </p>
         )}
 
-        <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-          <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between">
+        <div className="studio-workspace-grid">
+          <aside className="studio-panel studio-library border border-slate-200 bg-white p-5">
+            <div className="studio-panel-header">
               <div>
-                <h2 className="font-semibold">Product library</h2>
+                <h2 id="library-heading" className="font-semibold">Product library</h2>
                 <p className="mt-1 text-xs text-slate-500">{products.length} saved products</p>
               </div>
               <span className="flex size-8 items-center justify-center rounded-lg bg-teal-50 text-sm font-semibold text-teal-800">
@@ -509,9 +499,9 @@ export default function Home() {
             </div>
           </aside>
 
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(300px,0.85fr)]">
-            <section aria-labelledby="editor-heading" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <div className="flex items-start justify-between gap-3">
+          <div className="studio-editor-grid">
+            <section aria-labelledby="editor-heading" className="studio-panel border border-slate-200 bg-white p-5 sm:p-6">
+              <div className="studio-panel-header">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">01 · Visuals</p>
                   <h2 id="editor-heading" className="mt-1 text-xl font-semibold">Photo editor</h2>
@@ -519,7 +509,7 @@ export default function Home() {
                 <span className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600">Background studio</span>
               </div>
 
-              <div className="relative mt-5 flex h-72 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-[#f2f3f0] p-4">
+              <div className="relative mt-5 flex h-80 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-[#f3f6f5] p-4">
                 {finishedPhoto ? (
                   <Image src={finishedPhoto} alt={`Finished product image${productName ? ` of ${productName}` : ""}`} fill unoptimized sizes="(max-width: 900px) 100vw, 700px" className="rounded-lg object-contain p-4" />
                 ) : (
@@ -575,10 +565,12 @@ export default function Home() {
             </section>
 
             <div className="space-y-6">
-              <section aria-labelledby="details-heading" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div>
+              <section aria-labelledby="details-heading" className="studio-panel border border-slate-200 bg-white p-5">
+                <div className="studio-panel-header">
+                  <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">02 · Product details</p>
                   <h2 id="details-heading" className="mt-1 text-xl font-semibold">Keep the wording yours</h2>
+                  </div>
                 </div>
                 <label htmlFor="product-name" className="mt-5 block text-sm font-medium">Product name</label>
                 <input
@@ -684,8 +676,8 @@ export default function Home() {
                 </button>
               </section>
 
-              <section aria-labelledby="caption-heading" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div>
+              <section aria-labelledby="caption-heading" className="studio-panel border border-slate-200 bg-white p-5">
+                <div className="border-b border-slate-100 pb-4">
                   <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">03 · Words</p>
                   <h2 id="caption-heading" className="mt-1 text-xl font-semibold">Caption drafts</h2>
                   <p className="mt-1 text-xs leading-5 text-slate-500">Options use only your approved wording. Pick one to review or edit.</p>
@@ -719,7 +711,7 @@ export default function Home() {
                 )}
               </section>
 
-              <section aria-labelledby="export-heading" className="rounded-2xl border border-teal-900 bg-teal-900 p-5 text-white shadow-sm">
+              <section aria-labelledby="export-heading" className="studio-export border p-5 text-white shadow-sm">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-teal-200">04 · Ready when you are</p>
                   <h2 id="export-heading" className="mt-1 text-xl font-semibold">Export for your next post</h2>
@@ -745,15 +737,18 @@ export default function Home() {
                   </button>
                 </div>
               </section>
-              <SocialScheduling image={finishedPhoto} caption={caption} />
             </div>
           </div>
         </div>
+        <div className="studio-section-heading">
+          <div><h2>Plan & publish</h2><p>Connect your accounts and put reviewed content on the calendar.</p></div>
+          <Link href="/dashboard" className="studio-secondary">Track your posts</Link>
+        </div>
+        <SocialScheduling image={finishedPhoto} caption={caption} />
         <MediaStudio photo={photo} image={finishedPhoto} wording={copyReviewed ? `${productName}\n${approvedCopy}`.trim() : ""} />
         <p className="mt-8 text-center text-xs text-slate-500">
           Your product library stays in this browser. Posts are sent automatically only when you schedule them.
         </p>
-      </div>
     </main>
   );
 }

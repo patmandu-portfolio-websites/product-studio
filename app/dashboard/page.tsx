@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isDashboardOverview, isDashboardPage, isRecord, mergeDashboardPosts, metricTotal, postStatuses,
   type DashboardAccount, type DashboardOverview, type DashboardPage, type DashboardPost } from "@/lib/dashboard";
+import DashboardCharts from "./DashboardCharts";
 
 class DashboardRequestError extends Error {
   constructor(message: string, public status: number) { super(message); }
@@ -122,16 +123,16 @@ function DashboardReport({ period, accountId, onAccounts, onExpired }: {
     <div className="mt-6 space-y-6" aria-busy={busy || !!loadingMore}>
       {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}
       {busy && <p role="status" className="text-sm text-teal-800">Loading dashboard and connected accounts...</p>}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {[{ label: "Published posts loaded", value: posts.length.toLocaleString(), note: "Includes posts made outside Product Studio" },
           { label: "Views", value: formatted(views.value), note: coverage(views) },
           { label: "Likes / reactions", value: formatted(likes.value), note: coverage(likes) },
           { label: "Comments", value: formatted(comments.value), note: coverage(comments) },
           { label: "Shares", value: formatted(shares.value), note: coverage(shares) }].map((card) => (
-          <div key={card.label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="text-xs font-medium text-slate-600">{card.label}</p>
-            <p className="mt-2 text-2xl font-bold text-teal-900">{card.value}</p>
-            <p className="mt-2 text-xs leading-5 text-slate-500">{card.note}</p>
+          <div key={card.label} className="studio-stat-card">
+            <p className="text-[11px] font-medium text-slate-500">{card.label}</p>
+            <p className={`mt-3 font-bold tracking-tight text-[#203b61] ${card.value === "Unavailable" ? "text-lg" : "text-3xl"}`}>{card.value}</p>
+            <p className="mt-3 text-[10px] leading-5 text-slate-500">{card.note}</p>
           </div>
         ))}
       </div>
@@ -141,16 +142,20 @@ function DashboardReport({ period, accountId, onAccounts, onExpired }: {
         Totals cover loaded posts with available data; load more for each account before comparing totals.
         Reach is shown per post only: adding it would double-count people.
       </p>
-      <section aria-labelledby="published-heading" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 id="published-heading" className="text-xl font-semibold">Published posts and statistics</h2>
+      <DashboardCharts posts={posts} loading={busy} />
+      <section aria-labelledby="published-heading" className="studio-panel border border-slate-200 bg-white p-5">
+        <div className="studio-panel-header">
+          <h2 id="published-heading" className="text-xl font-semibold">Published posts and statistics</h2>
+          <span className="studio-pill">Post details</span>
+        </div>
         <p className="mt-2 text-xs leading-5 text-slate-500">Facebook shows API-accessible published Page posts. Instagram includes feed posts, carousels and reels. Meta may omit deleted, restricted or older content; expired stories and standalone Facebook reels outside the Page feed are not included.</p>
         {!busy && overview && !accounts.length && <p className="mt-3 text-sm text-slate-600">No connected accounts. Connect Meta in the social scheduling panel.</p>}
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
           {accounts.map((account) => {
             const source = sources[account.id];
             return (
-              <div key={account.id} className="rounded-xl bg-slate-50 p-3 text-xs">
-                <p className="font-semibold">{account.name} ({account.platform})</p>
+              <div key={account.id} className="rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs">
+                <p className="flex items-center gap-2 font-semibold"><span className={`studio-network-badge ${account.platform === "instagram" ? "instagram" : ""}`} aria-hidden="true">{account.platform === "facebook" ? "f" : "ig"}</span>{account.name} ({account.platform})</p>
                 {source?.error && <p role="alert" className="mt-1 text-red-700">{source.error} Refresh to retry.</p>}
                 {!source ? <p className="mt-1 text-slate-500">Waiting for this account...</p> : source.fetchedAt && (
                   <p className="mt-1 text-slate-500">{source.posts.length} posts loaded. Updated {new Date(source.fetchedAt).toLocaleString()}.
@@ -163,7 +168,7 @@ function DashboardReport({ period, accountId, onAccounts, onExpired }: {
         </div>
         {!posts.length && !busy && accounts.length > 0 && <p className="mt-4 text-sm text-slate-600">{Object.values(sources).some((source) => source.error) ? "Some accounts could not be loaded. See the errors above." : "No posts found in the loaded results for this period."}</p>}
         {posts.length > 0 && <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[900px] text-left text-xs">
+          <table className="studio-table w-full min-w-[900px] text-left text-xs">
             <caption className="sr-only">Lifetime statistics for loaded published posts; unavailable is not zero</caption>
             <thead className="border-b border-slate-200 text-slate-600"><tr>
               {["Post", "Published", "Likes / reactions", "Comments", "Shares", "Views", "Reach / unique viewers"].map((label) => <th key={label} scope="col" className="p-3">{label}</th>)}
@@ -180,8 +185,8 @@ function DashboardReport({ period, accountId, onAccounts, onExpired }: {
           </table>
         </div>}
       </section>
-      <section aria-labelledby="activity-heading" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 id="activity-heading" className="text-xl font-semibold">Product Studio posting activity</h2>
+      <section aria-labelledby="activity-heading" className="studio-panel border border-slate-200 bg-white p-5">
+        <div className="studio-panel-header"><h2 id="activity-heading" className="text-xl font-semibold">Product Studio posting activity</h2><span className="studio-pill">Publishing workflow</span></div>
         <p className="mt-2 text-xs leading-5 text-slate-500">All queued/processing posts, plus history whose scheduled time falls in the selected period. These exact status counts are separate from Meta posts above, so published posts are not counted twice.</p>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {postStatuses.map((status) => <div key={status} className="rounded-xl bg-slate-50 p-3">
@@ -192,7 +197,7 @@ function DashboardReport({ period, accountId, onAccounts, onExpired }: {
         {overview && !overview.activity.length && <p className="mt-4 text-sm text-slate-600">No Product Studio activity for this selection.</p>}
         <ul className="mt-4 grid gap-3 md:grid-cols-2">
           {overview?.activity.map((post) => <li key={post.id} className="rounded-xl border border-slate-200 p-3 text-xs">
-            <p className="font-semibold">{accountName(post.accountId)} · {post.platform} · {post.status}</p>
+            <div className="flex items-center justify-between gap-2"><p className="font-semibold">{accountName(post.accountId)} · {post.platform}</p><span className="studio-status" data-status={post.status}>{post.status}</span></div>
             <p className="mt-1 text-slate-500">Scheduled: {new Date(post.scheduledAt).toLocaleString()}</p>
             <p className="mt-2 whitespace-pre-wrap break-words">{post.caption}</p>
             {post.providerPostId && <p className="mt-2 text-slate-500">Meta post ID: {post.providerPostId}</p>}
@@ -238,20 +243,18 @@ export default function Dashboard() {
     }
   }
   return (
-    <main className="min-h-screen bg-[#f7f8f6] text-slate-900">
-      <header className="border-b border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-8">
-        <Link href="/" className="text-sm font-bold text-teal-900">Product Studio</Link>
-        <Link href="/" className="text-sm font-semibold text-teal-800 underline">Back to content and scheduling</Link>
-      </div></header>
-      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-        <p className="text-sm font-semibold text-teal-700">SOCIAL DASHBOARD</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight">Your posts, at a glance.</h1>
-        <p className="mt-2 text-slate-600">Track connected Facebook Pages and Instagram professional accounts, including posts published outside this app.</p>
+    <main className="studio-page">
+        <div className="studio-page-heading">
+          <div><p className="studio-eyebrow">SOCIAL DASHBOARD</p>
+            <h1 className="studio-page-title">Your posts, at a glance.</h1>
+            <p className="studio-page-description">A clearer view of what you share. Track connected Facebook Pages and Instagram professional accounts, including posts published outside this app.</p></div>
+          <Link href="/" className="studio-secondary">Back to content and scheduling</Link>
+        </div>
         {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}
         {signedIn === undefined ? <p role="status" className="mt-6 text-sm text-slate-500">Checking account...</p> : !signedIn ? (
           <p className="mt-6 rounded-xl border border-slate-200 bg-white p-5 text-sm">Sign in using <Link href="/#schedule-heading" className="font-semibold text-teal-800 underline">Social scheduling</Link> to view your private dashboard.</p>
         ) : <>
-          <div className="mt-6 flex flex-wrap items-end gap-3">
+          <div className="studio-toolbar">
             <label className="text-xs font-medium">Publication period
               <select value={period} onChange={(event) => setPeriod(event.target.value)} className="mt-1 block rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                 <option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="all">All available history</option>
@@ -263,13 +266,12 @@ export default function Dashboard() {
                 {accounts.map((account) => <option key={account.id} value={account.id}>{account.name} ({account.platform})</option>)}
               </select>
             </label>
-            <button type="button" onClick={() => setRevision((value) => value + 1)} className="rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-white">Refresh dashboard</button>
-            <button type="button" disabled={connecting} onClick={() => void enableInsights()} className="rounded-lg border border-teal-700 px-3 py-2 text-sm font-semibold text-teal-800 disabled:opacity-50">{connecting ? "Connecting..." : "Enable statistics permissions"}</button>
+            <button type="button" onClick={() => setRevision((value) => value + 1)} className="studio-primary">Refresh dashboard</button>
+            <button type="button" disabled={connecting} onClick={() => void enableInsights()} className="studio-secondary disabled:opacity-50">{connecting ? "Connecting..." : "Enable statistics permissions"}</button>
           </div>
           <p className="mt-3 text-xs leading-5 text-slate-500">Statistics require Meta&apos;s read_insights and instagram_manage_insights permissions, appropriate Page access, and any required app review. Granting them is optional and does not change existing scheduled posts. Some metrics can take 24-48 hours to update.</p>
           <DashboardReport key={`${period}:${accountId}:${revision}`} period={period} accountId={accountId} onAccounts={setAccounts} onExpired={expired} />
         </>}
-      </div>
     </main>
   );
 }

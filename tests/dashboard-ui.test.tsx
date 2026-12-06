@@ -3,7 +3,8 @@ import { StrictMode } from "react";
 import { test, type TestContext } from "node:test";
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from "react-test-renderer";
 import Dashboard from "../app/dashboard/page";
-import type { DashboardOverview, DashboardPage, DashboardPost } from "../lib/dashboard";
+import DashboardCharts from "../app/dashboard/DashboardCharts";
+import { publicationEngagement, type DashboardOverview, type DashboardPage, type DashboardPost } from "../lib/dashboard";
 
 const account = { id: "11111111-1111-4111-8111-111111111111", name: "Test Page", platform: "facebook" as const };
 const overview: DashboardOverview = {
@@ -25,13 +26,13 @@ function button(root: ReactTestInstance, label: string) {
   return result;
 }
 function text(view: ReactTestRenderer) { return JSON.stringify(view.toJSON()); }
-async function render(t: TestContext) {
+async function render(t: TestContext, content = <Dashboard />) {
   const previous = Reflect.get(globalThis, "IS_REACT_ACT_ENVIRONMENT");
   const previousSelf = Reflect.get(globalThis, "self");
   Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
   Reflect.set(globalThis, "self", globalThis);
   let renderer: ReactTestRenderer | undefined;
-  await act(async () => { renderer = create(<StrictMode><Dashboard /></StrictMode>); });
+  await act(async () => { renderer = create(<StrictMode>{content}</StrictMode>); });
   assert.ok(renderer);
   const view = renderer;
   t.after(async () => {
@@ -66,7 +67,10 @@ test("dashboard UI distinguishes missing counts from zero and deduplicates pagin
   assert.ok(range && typeof range.since === "string" && typeof range.until === "string");
   assert.equal(Date.parse(range.until) - Date.parse(range.since), 30 * 86400000);
   await act(async () => { await button(view.root, "Load more posts for").props.onClick(); });
-  assert.equal(view.root.findAllByType("tbody")[0].findAllByType("tr").length, 2);
+  const postTable = view.root.findAllByType("table").find((table) =>
+    table.findAllByType("caption").some((caption) => caption.children.includes("Lifetime statistics for loaded published posts; unavailable is not zero")));
+  assert.ok(postTable);
+  assert.equal(postTable.findByType("tbody").findAllByType("tr").length, 2);
   const paragraphs = view.root.findAllByType("p");
   assert.ok(paragraphs.some((p) => p.children.includes("29")), "Views are 9 + 20, not a duplicated total");
   assert.ok(paragraphs.some((p) => p.children.includes("2 of 2 loaded posts reporting")));
@@ -117,4 +121,39 @@ test("dashboard shows account errors without fake empty success and clears priva
   assert.ok(text(view).includes("Sign in using"));
   assert.ok(!text(view).includes("105"));
   assert.equal(view.root.findAllByType("select").length, 0);
+});
+
+test("performance cohorts use UTC publication dates and preserve partial and missing reporting", () => {
+  const first = { ...post("1"), publishedAt: "2026-12-01T23:30:00-05:00" };
+  const second = { ...post("2"), publishedAt: "2026-12-02T09:30:00.000Z",
+    metrics: { ...first.metrics, likes: 4, comments: null } };
+  const third = { ...post("3"), publishedAt: "2026-12-03T09:30:00.000Z",
+    metrics: { likes: null, comments: null, shares: null, views: null, reach: null } };
+  const points = publicationEngagement([third, second, first]);
+  assert.deepEqual(points.map((p) => p.date), ["2026-12-02", "2026-12-03"]);
+  assert.equal(points[0].posts, 2);
+  assert.deepEqual(points[0].likes, { value: 4, available: 2 }, "Zero is valid reporting");
+  assert.deepEqual(points[0].comments, { value: 1, available: 1 }, "Partial coverage must remain explicit");
+  assert.deepEqual(points[1].likes, { value: null, available: 0 });
+});
+
+test("charts break lines at unavailable metrics, plot real zeros, and do not fabricate empty charts", async (t) => {
+  const posts = [0, null, 6].map((likes, index) => ({
+    ...post(String(index)), platform: index === 2 ? "instagram" as const : "facebook" as const,
+    publishedAt: `2026-12-0${index + 1}T12:00:00.000Z`,
+    metrics: { likes, comments: null, shares: null, reach: null, views: null },
+  }));
+  const view = await render(t, <DashboardCharts posts={posts} loading={false} />);
+  const series = view.root.findByProps({ "data-series": "likes" });
+  const path: string = series.findByType("path").props.d;
+  assert.equal((path.match(/M/g) ?? []).length, 2, "The unavailable middle date must break the line");
+  assert.ok(!path.includes("L"));
+  assert.equal(series.findAllByType("circle").length, 2);
+  assert.equal(series.findAllByType("circle")[0].props.cy, 200, "Real zero belongs on the baseline");
+  assert.equal(view.root.findByProps({ "data-series": "shares" }).findAllByType("circle").length, 0);
+  assert.ok(view.root.findAllByType("title").some((title) => title.children.join("").includes("2 Facebook posts and 1 Instagram posts")));
+  assert.ok(text(view).includes("Unavailable"));
+  await act(async () => { view.update(<StrictMode><DashboardCharts posts={[]} loading={false} /></StrictMode>); });
+  assert.equal(view.root.findAllByType("svg").length, 0);
+  assert.ok(text(view).includes("No available engagement statistics to chart."));
 });

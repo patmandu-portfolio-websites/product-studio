@@ -234,13 +234,16 @@ export default function SocialScheduling({ image, caption }: { image: string; ca
     verify: "Verify email and set password", reset: "Set new password",
   };
   return (
-    <section aria-labelledby="schedule-heading" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">05 · Social scheduling</p>
-      <h2 id="schedule-heading" className="mt-1 text-xl font-semibold">Schedule a post</h2>
+    <section aria-labelledby="schedule-heading" className="studio-panel border border-slate-200 bg-white p-5 sm:p-6">
+      <div className="studio-panel-header">
+        <div><p className="text-xs font-semibold uppercase tracking-wider text-teal-700">05 · Social scheduling</p>
+          <h2 id="schedule-heading" className="mt-1 text-xl font-semibold">Schedule a post</h2></div>
+        <span className="studio-pill">Facebook & Instagram</span>
+      </div>
       {message && <p role="status" className="mt-3 text-sm text-teal-800">{message}</p>}
       {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
       {user === undefined ? <p className="mt-3 text-sm text-slate-500">Checking account…</p> : !user || mode === "verify" || mode === "reset" ? (
-        <div>
+        <div className="max-w-xl">
           <p className="mt-2 text-xs leading-5 text-slate-600">Sign in to connect your Facebook Page and linked Instagram professional account. Your Product Studio account is separate from LiftLog.</p>
           <div className="mt-3 flex flex-wrap gap-3 text-sm">
             {(["login", "register", "forgot"] as Mode[]).map((item) => (
@@ -271,7 +274,8 @@ export default function SocialScheduling({ image, caption }: { image: string; ca
             <Link href="/dashboard" className="font-semibold text-teal-800 underline">View posts dashboard</Link>
             <button type="button" onClick={signOut} disabled={busy} className="font-semibold text-teal-800 underline">Sign out</button>
           </div>
-          <div className="rounded-xl bg-slate-50 p-3">
+          <div className="studio-scheduling-layout">
+          <div className="studio-scheduling-accounts rounded-xl bg-slate-50 p-4">
             <p className="text-sm font-medium">Connected accounts</p>
             <p className="mt-1 text-xs leading-5 text-slate-500">Connect a Facebook Page and its linked Instagram professional account. Meta permissions are required.</p>
             <button type="button" onClick={connect} disabled={busy} className="mt-3 rounded-lg border border-teal-700 px-3 py-2 text-sm font-semibold text-teal-800 disabled:opacity-50">Connect Meta accounts</button>
@@ -300,7 +304,7 @@ export default function SocialScheduling({ image, caption }: { image: string; ca
             </label>
             <button disabled={busy || approved !== approvalSignature} className="w-full rounded-lg bg-teal-800 px-3 py-2 text-sm font-semibold text-white disabled:bg-slate-300">Schedule post</button>
           </form>
-          <div>
+          <div className="studio-scheduling-history">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold">Scheduled posts</h3>
               <button type="button" disabled={busy} onClick={() => { setBusy(true); refresh().catch((failure: unknown) => setError(failure instanceof Error ? failure.message : "Could not refresh posts.")).finally(() => setBusy(false)); }} className="text-xs font-semibold text-teal-800 underline">Refresh</button>
@@ -318,6 +322,7 @@ export default function SocialScheduling({ image, caption }: { image: string; ca
                 </li>
               ))}
             </ul>
+          </div>
           </div>
         </div>
       )}
