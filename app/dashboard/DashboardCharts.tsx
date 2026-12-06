@@ -2,9 +2,9 @@ import { useId } from "react";
 import { publicationEngagement, type DashboardPost } from "@/lib/dashboard";
 
 const series = [
-  { key: "likes", label: "Likes / reactions", color: "#203b61" },
-  { key: "comments", label: "Comments", color: "#17877f" },
-  { key: "shares", label: "Shares", color: "#cf8c5e" },
+  { key: "likes", label: "Likes / reactions", color: "var(--studio-chart-likes)" },
+  { key: "comments", label: "Comments", color: "var(--studio-chart-comments)" },
+  { key: "shares", label: "Shares", color: "var(--studio-chart-shares)" },
 ] as const;
 
 export default function DashboardCharts({ posts, loading }: { posts: DashboardPost[]; loading: boolean }) {
@@ -37,7 +37,7 @@ export default function DashboardCharts({ posts, loading }: { posts: DashboardPo
             <desc id={`${id}-line-description`}>Likes, comments and shares for loaded posts. Missing metrics create gaps, not zeros. Exact values and reporting coverage are in the data table below.</desc>
             {[0, 1, 2, 3].map((tick) => <g key={tick}>
               <line x1="48" x2="682" y1={y(max * tick / 3)} y2={y(max * tick / 3)} stroke="#e6ecee" strokeDasharray="4 5" />
-              <text x="38" y={y(max * tick / 3) + 4} textAnchor="end" fontSize="10" fill="#5b6e75">{Math.round(max * tick / 3).toLocaleString()}</text>
+              <text x="38" y={y(max * tick / 3) + 4} textAnchor="end" fontSize="10" fill="var(--studio-muted)">{Math.round(max * tick / 3).toLocaleString()}</text>
             </g>)}
             {series.map(({ key, color, label }) => {
               let connected = false;
@@ -55,8 +55,8 @@ export default function DashboardCharts({ posts, loading }: { posts: DashboardPo
                 </circle>)}
               </g>;
             })}
-            {ticks.map((point) => <text key={point.date} x={x(point.date)} y="228" textAnchor="middle" fontSize="10" fill="#5b6e75">{point.date.slice(5)}</text>)}
-            <text x="365" y="248" textAnchor="middle" fontSize="10" fill="#5b6e75">Publication date (UTC)</text>
+            {ticks.map((point) => <text key={point.date} x={x(point.date)} y="228" textAnchor="middle" fontSize="10" fill="var(--studio-muted)">{point.date.slice(5)}</text>)}
+            <text x="365" y="248" textAnchor="middle" fontSize="10" fill="var(--studio-muted)">Publication date (UTC)</text>
           </svg>
           <details className="studio-chart-data"><summary>View chart data and coverage</summary>
             <div className="overflow-x-auto"><table>
@@ -75,10 +75,10 @@ export default function DashboardCharts({ posts, loading }: { posts: DashboardPo
         {!posts.length ? <div className="studio-chart-empty">{loading ? "Loading connected networks..." : "No loaded posts yet."}</div> : <svg viewBox="0 0 180 180" className="studio-donut" role="img" aria-labelledby={`${id}-donut-title`}>
           <title id={`${id}-donut-title`}>{facebook} Facebook posts and {instagram} Instagram posts, {posts.length} loaded in total</title>
           <circle cx="90" cy="90" r="58" fill="none" stroke="#eef3f4" strokeWidth="22" />
-          <circle cx="90" cy="90" r="58" fill="none" stroke="#203b61" strokeWidth="22" strokeDasharray={`${fbArc} ${circumference}`} transform="rotate(-90 90 90)" />
-          <circle cx="90" cy="90" r="58" fill="none" stroke="#238b82" strokeWidth="22" strokeDasharray={`${circumference - fbArc} ${circumference}`} strokeDashoffset={-fbArc} transform="rotate(-90 90 90)" />
-          <text x="90" y="91" textAnchor="middle" fontSize="28" fontWeight="700" fill="#203b61">{posts.length.toLocaleString()}</text>
-          <text x="90" y="109" textAnchor="middle" fontSize="10" fill="#5b6e75">loaded posts</text>
+          <circle cx="90" cy="90" r="58" fill="none" stroke="var(--studio-chart-likes)" strokeWidth="22" strokeDasharray={`${fbArc} ${circumference}`} transform="rotate(-90 90 90)" />
+          <circle cx="90" cy="90" r="58" fill="none" stroke="var(--studio-chart-comments)" strokeWidth="22" strokeDasharray={`${circumference - fbArc} ${circumference}`} strokeDashoffset={-fbArc} transform="rotate(-90 90 90)" />
+          <text x="90" y="91" textAnchor="middle" fontSize="28" fontWeight="700" fill="var(--studio-navy)">{posts.length.toLocaleString()}</text>
+          <text x="90" y="109" textAnchor="middle" fontSize="10" fill="var(--studio-muted)">loaded posts</text>
         </svg>}
         <div className="studio-network-row"><span><i className="studio-network-badge" aria-hidden="true">f</i>Facebook</span><strong>{facebook}</strong></div>
         <div className="studio-network-row"><span><i className="studio-network-badge instagram" aria-hidden="true">ig</i>Instagram</span><strong>{instagram}</strong></div>

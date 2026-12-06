@@ -62,7 +62,7 @@ test("mix UI requires trim consent and final review, is audible, and invalidates
   await act(async () => { checkbox(view.root, "I reviewed this").props.onChange({ target: { checked: true } }); });
   const url: string = view.root.findByType("a").props.href;
   assert.ok(url.startsWith("blob:"));
-  assert.equal(view.root.findByType("a").props.download, "product-video-with-audio.mp4");
+  assert.equal(view.root.findByType("a").props.download, "post-video-with-audio.mp4");
   await act(async () => { view.root.findByProps({ id: "mix-music-volume" }).props.onChange({ target: { value: "20" } }); });
   assert.equal(view.root.findAllByType("video").length, 0);
   assert.equal(view.root.findAllByType("a").length, 0);

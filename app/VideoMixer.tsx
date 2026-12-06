@@ -105,6 +105,6 @@ export default function VideoMixer({ video, music, voice }: { video: MediaAsset 
     </button>
     {!ready && <p className="mt-2 text-xs text-slate-500">Load playable video and selected audio previews above first.</p>}
     {error && <p role="alert" className="mt-3 text-xs text-red-700">{error}</p>}
-    {result && <MediaPreview key={result.url} asset={result} onAsset={setResult} video filename="product-video-with-audio.mp4" description="Listen to and review the final mix before downloading. Changing any source or mix setting clears this draft." />}
+    {result && <MediaPreview key={result.url} asset={result} onAsset={setResult} video filename="post-video-with-audio.mp4" description="Listen to and review the final mix before downloading. Changing any source or mix setting clears this draft." />}
   </section>;
 }

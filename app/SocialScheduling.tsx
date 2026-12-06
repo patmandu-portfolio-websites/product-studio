@@ -244,7 +244,7 @@ export default function SocialScheduling({ image, caption }: { image: string; ca
       {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
       {user === undefined ? <p className="mt-3 text-sm text-slate-500">Checking account…</p> : !user || mode === "verify" || mode === "reset" ? (
         <div className="max-w-xl">
-          <p className="mt-2 text-xs leading-5 text-slate-600">Sign in to connect your Facebook Page and linked Instagram professional account. Your Product Studio account is separate from LiftLog.</p>
+          <p className="mt-2 text-xs leading-5 text-slate-600">Sign in to connect your Facebook Page and linked Instagram professional account. Your Post Studio account is separate from LiftLog.</p>
           <div className="mt-3 flex flex-wrap gap-3 text-sm">
             {(["login", "register", "forgot"] as Mode[]).map((item) => (
               <button key={item} type="button" onClick={() => { setMode(item); setError(""); setMessage(""); setPassword(""); }} className="font-medium text-teal-800 underline">

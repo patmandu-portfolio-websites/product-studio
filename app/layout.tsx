@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Product Studio",
-  description: "Create product photos and reviewed caption drafts for manual posting.",
+  title: "Post Studio",
+  description: "Create images, videos and reviewed wording for social posts, then export or schedule them.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

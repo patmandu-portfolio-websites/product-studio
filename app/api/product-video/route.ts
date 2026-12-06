@@ -99,7 +99,7 @@ export async function GET(request: Request) {
     const video = await mediaBytes(response, 50 * 1024 * 1024);
     if (video.length < 12 || video.subarray(4, 8).toString() !== "ftyp") throw new Error("Provider did not return MP4 video.");
     return new Response(new Uint8Array(video), {
-      headers: { "Content-Type": "video/mp4", "Content-Disposition": 'attachment; filename="product-video.mp4"', "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
+      headers: { "Content-Type": "video/mp4", "Content-Disposition": 'attachment; filename="post-video.mp4"', "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
     });
   } catch (error) { return mediaFailure(error); }
 }

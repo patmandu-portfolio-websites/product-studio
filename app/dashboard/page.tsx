@@ -124,7 +124,7 @@ function DashboardReport({ period, accountId, onAccounts, onExpired }: {
       {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}
       {busy && <p role="status" className="text-sm text-teal-800">Loading dashboard and connected accounts...</p>}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        {[{ label: "Published posts loaded", value: posts.length.toLocaleString(), note: "Includes posts made outside Product Studio" },
+        {[{ label: "Published posts loaded", value: posts.length.toLocaleString(), note: "Includes posts made outside Post Studio" },
           { label: "Views", value: formatted(views.value), note: coverage(views) },
           { label: "Likes / reactions", value: formatted(likes.value), note: coverage(likes) },
           { label: "Comments", value: formatted(comments.value), note: coverage(comments) },
@@ -186,7 +186,7 @@ function DashboardReport({ period, accountId, onAccounts, onExpired }: {
         </div>}
       </section>
       <section aria-labelledby="activity-heading" className="studio-panel border border-slate-200 bg-white p-5">
-        <div className="studio-panel-header"><h2 id="activity-heading" className="text-xl font-semibold">Product Studio posting activity</h2><span className="studio-pill">Publishing workflow</span></div>
+        <div className="studio-panel-header"><h2 id="activity-heading" className="text-xl font-semibold">Post Studio posting activity</h2><span className="studio-pill">Publishing workflow</span></div>
         <p className="mt-2 text-xs leading-5 text-slate-500">All queued/processing posts, plus history whose scheduled time falls in the selected period. These exact status counts are separate from Meta posts above, so published posts are not counted twice.</p>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {postStatuses.map((status) => <div key={status} className="rounded-xl bg-slate-50 p-3">
@@ -194,7 +194,7 @@ function DashboardReport({ period, accountId, onAccounts, onExpired }: {
             <p className="mt-1 text-xl font-bold">{overview ? overview.counts[status].toLocaleString() : "Loading..."}</p>
           </div>)}
         </div>
-        {overview && !overview.activity.length && <p className="mt-4 text-sm text-slate-600">No Product Studio activity for this selection.</p>}
+        {overview && !overview.activity.length && <p className="mt-4 text-sm text-slate-600">No Post Studio activity for this selection.</p>}
         <ul className="mt-4 grid gap-3 md:grid-cols-2">
           {overview?.activity.map((post) => <li key={post.id} className="rounded-xl border border-slate-200 p-3 text-xs">
             <div className="flex items-center justify-between gap-2"><p className="font-semibold">{accountName(post.accountId)} · {post.platform}</p><span className="studio-status" data-status={post.status}>{post.status}</span></div>
@@ -246,7 +246,7 @@ export default function Dashboard() {
     <main className="studio-page">
         <div className="studio-page-heading">
           <div><p className="studio-eyebrow">SOCIAL DASHBOARD</p>
-            <h1 className="studio-page-title">Your posts, at a glance.</h1>
+            <h1 className="studio-page-title">Your posts, <span className="studio-editorial">at a glance.</span></h1>
             <p className="studio-page-description">A clearer view of what you share. Track connected Facebook Pages and Instagram professional accounts, including posts published outside this app.</p></div>
           <Link href="/" className="studio-secondary">Back to content and scheduling</Link>
         </div>

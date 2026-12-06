@@ -33,7 +33,7 @@ test("image generation uses separate generation and reference-edit endpoints and
     return Response.json({ data: [{ b64_json: image.toString("base64") }] });
   });
   for (const photo of ["", reference]) {
-    const response = await POST(request({ prompt: "A bright kitchen scene", image: photo }));
+    const response = await POST(request({ prompt: "A community garden workshop scene", image: photo }));
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("cache-control"), "no-store");
     const result: { image: string } = await response.json();
@@ -47,6 +47,13 @@ test("image generation uses separate generation and reference-edit endpoints and
   assert.equal(calls[1].url, "https://api.openai.com/v1/images/edits");
   assert.equal(calls[0].body.images, undefined);
   assert.deepEqual(calls[1].body.images, [{ image_url: reference }]);
+  assert.equal(calls[0].body.prompt, "A community garden workshop scene");
+  assert.equal(typeof calls[1].body.prompt, "string");
+  assert.match(String(calls[1].body.prompt), /social post.*supplied reference photo/);
+  assert.match(String(calls[1].body.prompt), /Match the depicted subjects, shapes, colors and existing text/);
+  assert.match(String(calls[1].body.prompt), /do not assume the subject is a product/);
+  assert.match(String(calls[1].body.prompt), /Do not add unrequested claims or endorsement text/);
+  assert.ok(String(calls[1].body.prompt).endsWith("A community garden workshop scene"));
 });
 
 test("image requests reject untrusted origins, missing sessions, invalid photos and oversized prompts before calling OpenAI", async (t) => {

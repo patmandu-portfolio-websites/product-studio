@@ -26,8 +26,8 @@ const BACKGROUNDS = [
 function createCaptionDrafts(product: Product) {
   return [
     `${product.name}: ${product.copy}`,
-    `A closer look at ${product.name}. ${product.copy}`,
-    `Meet ${product.name}. ${product.copy}`,
+    `In focus: ${product.name}. ${product.copy}`,
+    `Worth sharing: ${product.name}. ${product.copy}`,
   ];
 }
 
@@ -211,7 +211,7 @@ export default function Home() {
                 typeof item.copy === "string",
             )
           ) {
-            throw new Error("The saved product library has an unexpected format.");
+            throw new Error("The saved content library has an unexpected format.");
           }
           setProducts(parsed as Product[]);
         }
@@ -219,7 +219,7 @@ export default function Home() {
         setError(
           loadError instanceof Error
             ? loadError.message
-            : "Could not load your saved product library.",
+            : "Could not load your saved content library.",
         );
       }
     });
@@ -318,7 +318,7 @@ export default function Home() {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextProducts));
       setError("");
     } catch {
-      setError("Could not save your library. Try removing a product or photo.");
+      setError("Could not save your library. Try removing a saved post or photo.");
     }
   }
 
@@ -403,7 +403,7 @@ export default function Home() {
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = `${productName || "product"}-caption.txt`;
+    link.download = `${productName || "post"}-caption.txt`;
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -413,8 +413,8 @@ export default function Home() {
         <div className="studio-page-heading">
           <div>
             <p className="studio-eyebrow">CONTENT WORKSPACE</p>
-            <h1 className="studio-page-title">Create something worth sharing.</h1>
-            <p className="studio-page-description">Your products, visuals and words in one place. Create a draft, give it your approval, then choose how to share it.</p>
+            <h1 className="studio-page-title">Create something <span className="studio-editorial">worth sharing.</span></h1>
+            <p className="studio-page-description">Your ideas, visuals and words in one place. Create a draft for an announcement, event, tip or anything you want to share.</p>
           </div>
           <div className="studio-heading-actions">
             <span className="studio-pill">Browser-local library</span>
@@ -423,7 +423,7 @@ export default function Home() {
         </div>
         <div className="studio-toolbar">
           <span className="text-xs font-semibold text-slate-600">Your content workflow</span>
-          <a href="#library-heading" className="studio-secondary">01 <span>Products</span></a>
+          <a href="#library-heading" className="studio-secondary">01 <span>Content</span></a>
           <a href="#editor-heading" className="studio-secondary">02 <span>Visuals</span></a>
           <a href="#caption-heading" className="studio-secondary">03 <span>Captions</span></a>
           <a href="#schedule-heading" className="studio-secondary">04 <span>Publish</span></a>
@@ -439,8 +439,8 @@ export default function Home() {
           <aside className="studio-panel studio-library border border-slate-200 bg-white p-5">
             <div className="studio-panel-header">
               <div>
-                <h2 id="library-heading" className="font-semibold">Product library</h2>
-                <p className="mt-1 text-xs text-slate-500">{products.length} saved products</p>
+                <h2 id="library-heading" className="font-semibold">Content library</h2>
+                <p className="mt-1 text-xs text-slate-500">{products.length} saved drafts</p>
               </div>
               <span className="flex size-8 items-center justify-center rounded-lg bg-teal-50 text-sm font-semibold text-teal-800">
                 {products.length}
@@ -463,7 +463,7 @@ export default function Home() {
                         </span>
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-medium">{product.name}</span>
-                          <span className="block truncate text-xs text-slate-500">Approved copy saved</span>
+                          <span className="block truncate text-xs text-slate-500">Reviewed wording saved</span>
                         </span>
                       </button>
                       <button
@@ -480,13 +480,13 @@ export default function Home() {
               </ul>
             ) : (
               <div className="mt-5 rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center">
-                <p className="text-sm font-medium text-slate-700">Your shelf is ready</p>
-                <p className="mt-1 text-xs leading-5 text-slate-500">Add a photo and approved product wording to get started.</p>
+                <p className="text-sm font-medium text-slate-700">Your next post starts here</p>
+                <p className="mt-1 text-xs leading-5 text-slate-500">Add a photo and reviewed wording to save content for your next post.</p>
               </div>
             )}
 
             <div className="mt-5 border-t border-slate-100 pt-4">
-              <label htmlFor="product-photo" className="block text-sm font-medium">Add a product photo</label>
+              <label htmlFor="product-photo" className="block text-sm font-medium">Add a post photo</label>
               <input
                 id="product-photo"
                 type="file"
@@ -511,12 +511,12 @@ export default function Home() {
 
               <div className="relative mt-5 flex h-80 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-[#f3f6f5] p-4">
                 {finishedPhoto ? (
-                  <Image src={finishedPhoto} alt={`Finished product image${productName ? ` of ${productName}` : ""}`} fill unoptimized sizes="(max-width: 900px) 100vw, 700px" className="rounded-lg object-contain p-4" />
+                  <Image src={finishedPhoto} alt={`Finished post image${productName ? ` for ${productName}` : ""}`} fill unoptimized sizes="(max-width: 900px) 100vw, 700px" className="rounded-lg object-contain p-4" />
                 ) : (
                   <div className="max-w-xs text-center">
                     <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-white text-xl text-slate-400">＋</span>
                     <p className="mt-3 text-sm font-medium text-slate-700">Your canvas is waiting</p>
-                    <p className="mt-1 text-xs leading-5 text-slate-500">Choose a product from your library or upload a photo to preview it here.</p>
+                    <p className="mt-1 text-xs leading-5 text-slate-500">Choose saved content from your library or upload a photo to preview it here.</p>
                   </div>
                 )}
               </div>
@@ -568,11 +568,11 @@ export default function Home() {
               <section aria-labelledby="details-heading" className="studio-panel border border-slate-200 bg-white p-5">
                 <div className="studio-panel-header">
                   <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">02 · Product details</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">02 · Post details</p>
                   <h2 id="details-heading" className="mt-1 text-xl font-semibold">Keep the wording yours</h2>
                   </div>
                 </div>
-                <label htmlFor="product-name" className="mt-5 block text-sm font-medium">Product name</label>
+                <label htmlFor="product-name" className="mt-5 block text-sm font-medium">Post title</label>
                 <input
                   id="product-name"
                   value={productName}
@@ -580,16 +580,16 @@ export default function Home() {
                     resetAiDraft();
                     setProductName(event.target.value);
                   }}
-                  placeholder="e.g. Sunday ceramic mug"
+                  placeholder="e.g. Community workshop this Saturday"
                   maxLength={100}
                   className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100"
                 />
                 <div className="mt-5 rounded-xl border border-teal-100 bg-teal-50/50 p-4">
                   <h3 className="text-sm font-semibold">Get help with AI wording</h3>
                   <p className="mt-1 text-xs leading-5 text-slate-600">
-                    Describe the product, include its photo, or use both. Review all suggestions for accuracy.
+                    Describe what your post is about, include a photo, or use both. Review all suggestions for accuracy.
                   </p>
-                  <label htmlFor="product-description" className="mt-3 block text-xs font-medium text-slate-700">Product description (optional)</label>
+                  <label htmlFor="product-description" className="mt-3 block text-xs font-medium text-slate-700">Post description (optional)</label>
                   <textarea
                     id="product-description"
                     value={description}
@@ -599,7 +599,7 @@ export default function Home() {
                     }}
                     rows={3}
                     maxLength={2000}
-                    placeholder="Describe the product and any details you want included."
+                    placeholder="Describe your announcement, event, tip or story and any facts to include."
                     className="mt-2 w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100"
                   />
                   <label className="mt-2 flex items-start gap-2 text-xs leading-5 text-slate-600">
@@ -613,10 +613,10 @@ export default function Home() {
                       }}
                       className="mt-1 accent-teal-700"
                     />
-                    <span>Include the selected product photo</span>
+                    <span>Include the selected post photo</span>
                   </label>
                   <p className="mt-2 text-xs leading-5 text-slate-500">
-                    Generating sends the product name, description, and selected photo (if checked) to OpenAI and may incur API charges.
+                    Generating sends the post title, description, and selected photo (if checked) to OpenAI and may incur API charges.
                   </p>
                   <button
                     type="button"
@@ -644,7 +644,7 @@ export default function Home() {
                     </div>
                   )}
                 </div>
-                <label htmlFor="approved-copy" className="mt-4 block text-sm font-medium">Reviewed marketing wording</label>
+                <label htmlFor="approved-copy" className="mt-4 block text-sm font-medium">Reviewed wording</label>
                 <textarea
                   id="approved-copy"
                   value={approvedCopy}
@@ -652,7 +652,7 @@ export default function Home() {
                     setApprovedCopy(event.target.value);
                     setCopyReviewed(false);
                   }}
-                  placeholder="Add product wording you have reviewed and are happy to use."
+                  placeholder="Add post wording you have reviewed and are happy to use."
                   rows={3}
                   maxLength={500}
                   className="mt-2 w-full resize-y rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100"
@@ -672,7 +672,7 @@ export default function Home() {
                   disabled={!photo || !productName.trim() || !approvedCopy.trim() || !copyReviewed}
                   className="mt-4 w-full rounded-lg bg-teal-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-900 disabled:cursor-not-allowed disabled:bg-slate-300"
                 >
-                  {selectedId ? "Update product in library" : "Save product to library"}
+                  {selectedId ? "Update saved post" : "Save post to library"}
                 </button>
               </section>
 
@@ -707,20 +707,20 @@ export default function Home() {
                     />
                   </div>
                 ) : (
-                  <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Save a product with reviewed wording to create caption drafts.</p>
+                  <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Save content with reviewed wording to create caption drafts.</p>
                 )}
               </section>
 
               <section aria-labelledby="export-heading" className="studio-export border p-5 text-white shadow-sm">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-teal-200">04 · Ready when you are</p>
-                  <h2 id="export-heading" className="mt-1 text-xl font-semibold">Export for your next post</h2>
+                  <h2 id="export-heading" className="mt-1 text-xl font-semibold">Export for your <span className="studio-editorial">next post</span></h2>
                   <p className="mt-1 text-xs leading-5 text-teal-100">Download your image and caption separately for manual posting.</p>
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   <a
                     href={finishedPhoto || undefined}
-                    download={`${productName || "product"}-studio.${aiPhoto ? "jpg" : "png"}`}
+                    download={`${productName || "post"}-studio.${aiPhoto ? "jpg" : "png"}`}
                     aria-disabled={!finishedPhoto}
                     className={`rounded-lg px-3 py-2.5 text-center text-sm font-semibold ${finishedPhoto ? "bg-white text-teal-900 hover:bg-teal-50" : "cursor-not-allowed bg-teal-800 text-teal-300"}`}
                     onClick={(event) => { if (!finishedPhoto) event.preventDefault(); }}
@@ -747,7 +747,7 @@ export default function Home() {
         <SocialScheduling image={finishedPhoto} caption={caption} />
         <MediaStudio photo={photo} image={finishedPhoto} wording={copyReviewed ? `${productName}\n${approvedCopy}`.trim() : ""} />
         <p className="mt-8 text-center text-xs text-slate-500">
-          Your product library stays in this browser. Posts are sent automatically only when you schedule them.
+          Your content library stays in this browser. Posts are sent automatically only when you schedule them.
         </p>
     </main>
   );

@@ -13,9 +13,9 @@ async function sendEmail(email: string, purpose: "verify" | "reset", value: stri
     method: "POST",
     headers: { "api-key": process.env.BREVO_API_KEY, "content-type": "application/json" },
     body: JSON.stringify({
-      sender: { email: process.env.BREVO_SENDER_EMAIL, name: "Product Studio" },
+      sender: { email: process.env.BREVO_SENDER_EMAIL, name: "Post Studio" },
       to: [{ email }],
-      subject: purpose === "verify" ? "Verify your Product Studio account" : "Reset your Product Studio password",
+      subject: purpose === "verify" ? "Verify your Post Studio account" : "Reset your Post Studio password",
       textContent: `Open this link to ${purpose === "verify" ? "verify your email and choose a password" : "reset your password"}:\n${link}\n\nThe link expires in ${purpose === "verify" ? "24 hours" : "30 minutes"} and can be used once. If you did not request it, ignore this email.`,
     }),
     signal: AbortSignal.timeout(15000),

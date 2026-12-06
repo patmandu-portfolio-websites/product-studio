@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     if (typeof body.prompt !== "string" || !body.prompt.trim() || body.prompt.length > 2000 ||
         typeof body.image !== "string" ||
         (body.image !== "" && !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(body.image))) {
-      throw new HttpError(400, "Provide a scene description of up to 2000 characters and an optional product photo.");
+      throw new HttpError(400, "Provide a scene description of up to 2000 characters and an optional post photo.");
     }
     if (body.image) {
       try {
@@ -27,11 +27,11 @@ export async function POST(request: Request) {
         if (info.format !== "jpeg" || !info.width || !info.height) throw new Error("Invalid photo.");
         await photo.toBuffer();
       } catch {
-        throw new HttpError(400, "The product photo could not be decoded.");
+        throw new HttpError(400, "The post photo could not be decoded.");
       }
     }
     const prompt = body.image
-      ? `Create a product scene using the supplied reference photo. Match the product shape, colors, packaging and label as closely as possible. Do not add unrequested claims or endorsement text. Scene requested by the user:\n${body.prompt.trim()}`
+      ? `Create an image for a social post using the supplied reference photo. Match the depicted subjects, shapes, colors and existing text as closely as possible; do not assume the subject is a product. Do not add unrequested claims or endorsement text. Scene requested by the user:\n${body.prompt.trim()}`
       : body.prompt.trim();
     try {
       const response = await fetch(`https://api.openai.com/v1/images/${body.image ? "edits" : "generations"}`, {

@@ -49,7 +49,7 @@ export default function AiImages({ photo, sourceId, onUse }: { photo: string; so
           !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(result.image)) {
         throw new Error("The server returned an invalid image.");
       }
-      if (generation.current !== requestId) throw new Error("The selected product photo changed. Generate a new scene for the current product.");
+      if (generation.current !== requestId) throw new Error("The selected post photo changed. Generate a new scene for the current post.");
       setDraft(result.image);
     } catch (failure) {
       setError(failure instanceof Error && failure.name !== "TimeoutError" ? failure.message
@@ -60,18 +60,18 @@ export default function AiImages({ photo, sourceId, onUse }: { photo: string; so
   return (
     <div className="mt-6 border-t border-slate-200 pt-5">
       <h3 className="text-sm font-semibold">Create an AI image</h3>
-      <p className="mt-1 text-xs leading-5 text-slate-600">Describe a new image, or use your product photo to create a lifestyle scene.</p>
+      <p className="mt-1 text-xs leading-5 text-slate-600">Describe an image for your post, or use a photo as a reference for a new scene.</p>
       <label htmlFor="image-prompt" className="mt-3 block text-xs font-medium">Describe your image or scene</label>
       <textarea id="image-prompt" value={prompt} disabled={busy} maxLength={2000} rows={4}
         onChange={(event) => { setPrompt(event.target.value); clearDraft(); }}
-        placeholder="An adult holding the product in a bright kitchen, warm natural light, no added text."
+        placeholder="A welcoming community garden with warm natural light, space for a workshop, no added text."
         className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
       <label className="mt-3 flex items-start gap-2 text-xs leading-5 text-slate-600">
         <input type="checkbox" checked={usePhoto} disabled={busy || !photo}
           onChange={(event) => { setUsePhoto(event.target.checked); clearDraft(); }} className="mt-1 accent-teal-700" />
-        Use the selected product photo as a reference
+        Use the selected post photo as a reference
       </label>
-      <p className="mt-2 text-xs leading-5 text-slate-500">Generating sends your prompt and, if checked, your product photo to OpenAI. API charges are separate from ChatGPT subscriptions. AI may change labels, packaging and people; it does not preserve original pixels or establish a real endorsement.</p>
+      <p className="mt-2 text-xs leading-5 text-slate-500">Generating sends your prompt and, if checked, your post photo to OpenAI. API charges are separate from ChatGPT subscriptions. AI may change objects, text and people; it does not preserve original pixels or establish a real endorsement.</p>
       <button type="button" disabled={busy || !prompt.trim() || (usePhoto && !photo)} onClick={generate}
         className="mt-3 rounded-lg border border-teal-700 px-3 py-2 text-sm font-semibold text-teal-800 disabled:opacity-50">
         {busy ? "Creating image (may take a few minutes)..." : "Generate image"}
@@ -83,7 +83,7 @@ export default function AiImages({ photo, sourceId, onUse }: { photo: string; so
         </div>
         <label className="mt-3 flex items-start gap-2 text-xs leading-5 text-slate-600">
           <input type="checkbox" checked={reviewed} onChange={(event) => setReviewed(event.target.checked)} className="mt-1 accent-teal-700" />
-          I reviewed the generated image, including product details, labels and any people, and approve its use.
+          I reviewed the generated image, including scene details, text and any people, and approve its use.
         </label>
         <button type="button" disabled={!reviewed} onClick={() => { onUse(draft); setDraft(""); setReviewed(false); }}
           className="mt-3 rounded-lg bg-teal-800 px-3 py-2 text-sm font-semibold text-white disabled:bg-slate-300">Use reviewed image</button>

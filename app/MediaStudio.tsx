@@ -150,11 +150,11 @@ function VideoGenerator({ photo, image, asset, onAsset }: { photo: string; image
     <p className="mt-2 text-xs leading-5 text-slate-600">Create a short, silent clip with Google Veo through Replicate. Add music and narration in the mixer below, or download each file separately.</p>
     <label htmlFor="video-prompt" className="mt-4 block text-sm font-medium">Video prompt</label>
     <textarea id="video-prompt" value={prompt} rows={4} maxLength={2000} disabled={busy || pending}
-      onChange={(event) => setPrompt(event.target.value)} placeholder="A slow camera move around the product on a kitchen counter, warm morning light." className={inputClass} />
+      onChange={(event) => setPrompt(event.target.value)} placeholder="A slow camera move through a welcoming community garden, warm morning light." className={inputClass} />
     <label htmlFor="video-reference" className="mt-3 block text-xs font-medium">Starting image</label>
     <select id="video-reference" value={reference} disabled={busy || pending} onChange={(event) => setReference(event.target.value)} className={inputClass}>
       <option value="none">No image (prompt only)</option>
-      <option value="product" disabled={!photo}>Original product photo</option>
+      <option value="product" disabled={!photo}>Original post photo</option>
       <option value="finished" disabled={!image}>Current edited or reviewed AI image</option>
     </select>
     <div className="mt-3 grid grid-cols-2 gap-3">
@@ -169,7 +169,7 @@ function VideoGenerator({ photo, image, asset, onAsset }: { photo: string; image
         </select>
       </label>
     </div>
-    <p className="mt-3 text-xs leading-5 text-slate-500">Generating sends your prompt and selected image to Replicate/Google and incurs separate API charges. Images are padded to fit without cropping. AI can change products, labels and people; review for accuracy and unintended endorsements. Changing products does not change a video job already submitted.</p>
+    <p className="mt-3 text-xs leading-5 text-slate-500">Generating sends your prompt and selected image to Replicate/Google and incurs separate API charges. Images are padded to fit without cropping. AI can change objects, text and people; review for accuracy and unintended endorsements. Changing posts does not change a video job already submitted.</p>
     <button type="button" onClick={create} disabled={busy || pending || !prompt.trim() || (reference === "product" && !photo) || (reference === "finished" && !image)} className={buttonClass}>
       {busy ? "Working..." : pending ? "Video is rendering..." : "Generate video"}
     </button>
@@ -184,7 +184,7 @@ function VideoGenerator({ photo, image, asset, onAsset }: { photo: string; image
       <p className="mt-2">Download promptly: Replicate removes API output files after about one hour. The job ticket is saved in this tab for reload recovery.</p>
     </div>}
     {error && <p role="alert" className="mt-3 text-xs text-red-700">{error}</p>}
-    {asset && <MediaPreview key={asset.url} asset={asset} onAsset={onAsset} video silent filename="product-video.mp4" />}
+    {asset && <MediaPreview key={asset.url} asset={asset} onAsset={onAsset} video silent filename="post-video.mp4" />}
   </section>;
 }
 
@@ -231,9 +231,9 @@ function AudioGenerator({ music, wording, asset, onAsset }: { music: boolean; wo
       <label htmlFor="voice-facts" className="mt-2 block text-xs font-medium">Facts for the script</label>
       <textarea id="voice-facts" value={facts} disabled={!!busy} rows={3} maxLength={2000}
         onChange={(event) => { setFacts(event.target.value); setSuggestion(""); }} className={inputClass}
-        placeholder="Enter only accurate product details to include in the narration." />
+        placeholder="Enter only accurate post details to include in the narration." />
       <button type="button" disabled={!!busy || !wording} onClick={() => { setFacts(wording); setSuggestion(""); }}
-        className="mt-2 text-xs font-semibold text-teal-800 underline disabled:text-slate-400">Use reviewed product wording</button>
+        className="mt-2 text-xs font-semibold text-teal-800 underline disabled:text-slate-400">Use reviewed post wording</button>
       <p className="mt-2 text-xs leading-5 text-slate-500">Drafting sends these facts to OpenAI and may incur API charges. Review every suggestion.</p>
       <button type="button" disabled={!!busy || !facts.trim()} onClick={draft} className={buttonClass}>{busy === "script" ? "Drafting..." : "Draft voice-over script"}</button>
       {suggestion && <div className="mt-3 rounded-lg bg-white p-3">
@@ -246,7 +246,7 @@ function AudioGenerator({ music, wording, asset, onAsset }: { music: boolean; wo
     <label htmlFor={music ? "music-prompt" : "voice-script"} className="mt-4 block text-sm font-medium">{music ? "Describe your instrumental music" : "Voice-over script"}</label>
     <textarea id={music ? "music-prompt" : "voice-script"} value={text} rows={4} maxLength={2000} disabled={!!busy}
       onChange={(event) => { setText(event.target.value); setApproved(false); }} className={inputClass}
-      placeholder={music ? "Warm acoustic guitar, gentle upbeat rhythm, suitable behind a product presentation, no vocals." : "Write or review the exact words you want spoken."} />
+      placeholder={music ? "Warm acoustic guitar, gentle upbeat rhythm for an event announcement, no vocals." : "Write or review the exact words you want spoken."} />
     {music ? <label className="mt-3 block text-xs font-medium">Music duration
       <select value={seconds} disabled={!!busy} onChange={(event) => setSeconds(Number(event.target.value))} className={inputClass}>
         {[10, 15, 30, 60].map((value) => <option key={value} value={value}>{value} seconds</option>)}

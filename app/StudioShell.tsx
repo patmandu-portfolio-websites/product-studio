@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 
 const navigation = [
   { href: "/", label: "Content workspace", icon: "M4 4h7v7H4z M15 4h5v5h-5z M15 13h5v7h-5z M4 15h7v5H4z" },
-  { href: "/#library-heading", label: "Product library", icon: "M4 5h16v15H4z M4 10h16 M9 5v15 M14 14h3" },
+  { href: "/#library-heading", label: "Content library", icon: "M4 5h16v15H4z M4 10h16 M9 5v15 M14 14h3" },
   { href: "/#editor-heading", label: "Photo studio", icon: "M4 5h16v15H4z M4 16l5-5 4 4 3-3 4 4 M15 8h.01" },
   { href: "/#details-heading", label: "Wording & captions", icon: "M5 4h14v16H5z M8 8h8 M8 12h8 M8 16h5" },
   { href: "/#media-studio-heading", label: "Video & audio", icon: "M3 6h12v12H3z M15 10l6-3v10l-6-3 M6 10v4 M9 8v8 M12 10v4" },
@@ -20,10 +20,10 @@ export default function StudioShell({ children }: { children: ReactNode }) {
   return (
     <div className="studio-shell">
       <a className="studio-skip-link" href="#studio-content">Skip to content</a>
-      <aside className="studio-sidebar" aria-label="Product Studio navigation">
-        <Link href="/" className="studio-brand" aria-label="Product Studio home">
+      <aside className="studio-sidebar" aria-label="Post Studio navigation">
+        <Link href="/" className="studio-brand" aria-label="Post Studio home">
           <span className="studio-brand-mark">P<span /></span>
-          <span className="studio-brand-name">Product Studio<small>YOUR CONTENT, CONNECTED</small></span>
+          <span className="studio-brand-name">Post Studio<small>YOUR CONTENT, CONNECTED</small></span>
         </Link>
         <p className="studio-nav-heading">Workspace</p>
         <nav className="studio-navigation" aria-label="Workspace">

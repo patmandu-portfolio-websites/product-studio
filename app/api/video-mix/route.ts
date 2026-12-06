@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     if ((await stat(output)).size > 55 * 1024 * 1024) throw new HttpError(413, "The finished video is too large to export.");
     const bytes = await readFile(output);
     response = new Response(new Uint8Array(bytes), {
-      headers: { "Content-Type": "video/mp4", "Content-Disposition": 'attachment; filename="product-video-with-audio.mp4"', "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
+      headers: { "Content-Type": "video/mp4", "Content-Disposition": 'attachment; filename="post-video-with-audio.mp4"', "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
     });
   } catch (error) { response = errorResponse(error); }
   finally {

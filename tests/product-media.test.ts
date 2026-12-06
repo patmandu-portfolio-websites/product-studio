@@ -82,6 +82,7 @@ test("video jobs support prompt and image modes, status checks and scoped MP4 de
   const download = await video.GET(new Request(`${origin}/api/product-video?ticket=${ticket}`));
   assert.equal(download.status, 200);
   assert.equal(download.headers.get("content-type"), "video/mp4");
+  assert.equal(download.headers.get("content-disposition"), 'attachment; filename="post-video.mp4"');
   assert.equal(download.headers.get("cache-control"), "no-store");
   assert.deepEqual(Buffer.from(await download.arrayBuffer()), mp4);
   assert.equal(calls.filter((url) => url.endsWith("/models/google/veo-3.1-fast/predictions")).length, 2);
@@ -121,7 +122,7 @@ test("music and approved voice-over return separate MP3 files while script draft
   t.mock.method(globalThis, "fetch", async (url: string | URL | Request, init?: RequestInit) => {
     calls.push({ url: String(url), body: JSON.parse(String(init?.body)) });
     return String(url).includes("/responses")
-      ? Response.json({ output: [{ content: [{ type: "output_text", text: "Meet our ceramic mug." }] }] })
+      ? Response.json({ output: [{ content: [{ type: "output_text", text: "Join our community garden workshop." }] }] })
       : new Response(mp3);
   });
   const music = await audio.POST(req("audio", { kind: "music", text: "Warm acoustic guitar", seconds: 15 }));
@@ -131,15 +132,20 @@ test("music and approved voice-over return separate MP3 files while script draft
     assert.equal(response.headers.get("content-type"), "audio/mpeg");
     assert.deepEqual(Buffer.from(await response.arrayBuffer()), mp3);
   }
-  const script = await audio.POST(req("audio", { kind: "script", text: "Ceramic mug" }));
+  const script = await audio.POST(req("audio", { kind: "script", text: "Community garden workshop. Bring gardening gloves." }));
   assert.equal(script.status, 200);
-  assert.deepEqual(await script.json(), { script: "Meet our ceramic mug." });
+  assert.deepEqual(await script.json(), { script: "Join our community garden workshop." });
   assert.equal(calls[0].url, "https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128");
   assert.equal(calls[0].body.force_instrumental, true);
   assert.equal(calls[0].body.music_length_ms, 15000);
   assert.equal(calls[1].url, "https://api.elevenlabs.io/v1/text-to-speech/licensed-test-voice?output_format=mp3_44100_128");
   assert.equal(calls[1].body.text, "Meet our ceramic mug.");
   assert.equal(calls[2].body.store, false);
+  assert.equal(calls[2].body.input, "Community garden workshop. Bring gardening gloves.");
+  assert.match(String(calls[2].body.instructions), /voice-over script for a social post/);
+  assert.match(String(calls[2].body.instructions), /do not assume it is a product/);
+  assert.match(String(calls[2].body.instructions), /Use only the supplied facts/);
+  assert.match(String(calls[2].body.instructions), /Do not invent dates, locations, participants/);
 });
 
 test("provider failures, invalid outputs and untrusted video output hosts fail explicitly without resubmitting jobs", async (t) => {
